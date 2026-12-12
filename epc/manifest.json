@@ -1,0 +1,716 @@
+[
+ {
+  "file": "video/gobekli-site.mp4",
+  "site": "Göbekli Tepe",
+  "kind": "video",
+  "what": "Enclosures and T-pillars, close angle",
+  "source": "Dustin's licensed stock",
+  "credit": "Licensed stock",
+  "status": "ok"
+ },
+ {
+  "file": "video/earth-zoom-google-earth.mp4",
+  "site": "Earth / Göbekli Tepe",
+  "kind": "video",
+  "what": "Google Earth globe zoom (from Gobleki_Trial)",
+  "source": "Google Earth capture",
+  "credit": "Keep the Google Earth logo and data credits visible on screen",
+  "status": "ok, keep Google Earth credit on screen"
+ },
+ {
+  "file": "video/kortik-tepe.mp4",
+  "site": "Körtik Tepe",
+  "kind": "video",
+  "what": "Aerial over excavation trenches, about 37 s",
+  "source": "Dustin's licensed stock",
+  "credit": "Licensed stock",
+  "status": "ok"
+ },
+ {
+  "file": "video/altintepe.mp4",
+  "site": "Altıntepe",
+  "kind": "video",
+  "what": "Aerial of hilltop fortress",
+  "source": "Dustin's licensed stock",
+  "credit": "Licensed stock",
+  "status": "note: Iron Age (Urartian), not a megalith-era site"
+ },
+ {
+  "file": "video/stonehenge-night.mp4",
+  "site": "Stonehenge?",
+  "kind": "video",
+  "what": "Trilithons under the Milky Way, city glow on horizon",
+  "source": "Dustin's licensed stock",
+  "credit": "Licensed stock",
+  "status": "check it is the real Stonehenge"
+ },
+ {
+  "file": "video/abu-simbel-interior.mp4",
+  "site": "Abu Simbel",
+  "kind": "video",
+  "what": "Osiris statues inside the Great Temple (AdobeStock 577637653)",
+  "source": "Adobe Stock",
+  "credit": "Licensed stock",
+  "status": "ok"
+ },
+ {
+  "file": "video/giza-pyramids.mp4",
+  "site": "Giza",
+  "kind": "video",
+  "what": "Pyramid with horse cart (AdobeStock 587060373)",
+  "source": "Adobe Stock",
+  "credit": "Licensed stock",
+  "status": "ok"
+ },
+ {
+  "file": "img/abu-simbel-aglio-1820.jpg",
+  "site": "Abu Simbel",
+  "kind": "image",
+  "what": "Coloured etching, two temples from across the Nile",
+  "source": "Wellcome Collection",
+  "credit": "A. Aglio after G. Belzoni, 1820. Wellcome Collection, Public Domain Mark",
+  "status": "ok"
+ },
+ {
+  "file": "img/abu-simbel-roberts-exterior-1849.jpg",
+  "site": "Abu Simbel",
+  "kind": "image",
+  "what": "Lithograph, colossi half buried in sand",
+  "source": "Wellcome Collection",
+  "credit": "Louis Haghe after David Roberts, 1849. Wellcome Collection, Public Domain Mark",
+  "status": "ok"
+ },
+ {
+  "file": "img/abu-simbel-roberts-statues-1846.jpg",
+  "site": "Abu Simbel",
+  "kind": "image",
+  "what": "Coloured lithograph, four seated gods in the sanctuary",
+  "source": "Wellcome Collection",
+  "credit": "Louis Haghe after David Roberts, 1846. Wellcome Collection, Public Domain Mark",
+  "status": "ok"
+ },
+ {
+  "file": "img/abu-simbel-frith-stereo-1850s.jpg",
+  "site": "Abu Simbel",
+  "kind": "image",
+  "what": "Stereo photo, smaller temple facade",
+  "source": "Wellcome Collection",
+  "credit": "Francis Frith, 1856–59. Wellcome Collection, Public Domain Mark",
+  "status": "ok"
+ },
+ {
+  "file": "img/abu-simbel-colossus-photo.jpg",
+  "site": "Abu Simbel",
+  "kind": "image",
+  "what": "19th-century photo, man standing on a colossus's lap",
+  "source": "Supplied by Dustin (screenshot)",
+  "credit": "Sourced by Dustin; use the credit from the download page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/stonehenge-engraving-1700s.jpg",
+  "site": "Stonehenge",
+  "kind": "image",
+  "what": "Line engraving, Peltro sculp., published by Alex. Hogg",
+  "source": "fromoldbooks.org",
+  "credit": "Engraving by Peltro for Alex. Hogg, via fromoldbooks.org (credit requested)",
+  "status": "ok"
+ },
+ {
+  "file": "img/stonehenge-photo.jpg",
+  "site": "Stonehenge",
+  "kind": "image",
+  "what": "Modern daytime photo",
+  "source": "Supplied by Dustin (screenshot)",
+  "credit": "Sourced by Dustin; use the credit from the download page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/stonehenge-aerial-1906.jpg",
+  "site": "Stonehenge",
+  "kind": "image",
+  "what": "Balloon photo from above at a steep angle, 1906; Heel Stone by the road, Avenue faint",
+  "source": "Wikimedia Commons (supplied by Dustin)",
+  "credit": "Stonehenge from the air, Philip Henry Sharpe, Royal Engineers, 1906. Public domain (expired Crown Copyright), via Wikimedia Commons",
+  "status": "ok"
+ },
+ {
+  "file": "img/newgrange-entrance-1905.jpg",
+  "site": "Newgrange",
+  "kind": "image",
+  "what": "Entrance and spiral kerbstone before reconstruction",
+  "source": "Celtic Myth and Legend, 1905",
+  "credit": "Photo by R. Welch, 1905. Public domain",
+  "status": "ok"
+ },
+ {
+  "file": "img/chichen-itza-catherwood-1844.jpg",
+  "site": "Chichén Itzá",
+  "kind": "image",
+  "what": "Lithograph, Teocallis (El Castillo) in jungle",
+  "source": "Catherwood, Views of Ancient Monuments, 1844",
+  "credit": "Frederick Catherwood, 1844. Public domain",
+  "status": "ok"
+ },
+ {
+  "file": "img/ggantija-brochtorff-1820s.jpg",
+  "site": "Ġgantija",
+  "kind": "image",
+  "what": "Drawing of the temple wall and trilithon doorway",
+  "source": "National Archives of Malta",
+  "credit": "After Charles de Brochtorff, 1820s. National Archives of Malta (archive logo cropped out)",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/carnac-menec-rows.jpg",
+  "site": "Carnac",
+  "kind": "image",
+  "what": "Le Ménec standing stone rows",
+  "source": "Wikimedia Commons",
+  "credit": "Steffen Heilfort, CC BY-SA 3.0",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/carnac-area-map.jpg",
+  "site": "Carnac",
+  "kind": "image",
+  "what": "Commune map of Carnac and coast",
+  "source": "Wikimedia Commons",
+  "credit": "Wikimedia Commons; use the credit from its file page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/nabta-playa-calendar-circle.jpg",
+  "site": "Nabta Playa",
+  "kind": "image",
+  "what": "Calendar circle, reconstructed at the Nubia Museum, Aswan",
+  "source": "Wikimedia Commons",
+  "credit": "Raymbetz, CC BY-SA 3.0",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/karahan-tepe-pillars.jpg",
+  "site": "Karahan Tepe",
+  "kind": "image",
+  "what": "Enclosure walls and T-pillars, wide view",
+  "source": "Wikimedia Commons",
+  "credit": "Wikimedia Commons; use the credit from its file page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/gobekli-vulture-stone.jpg",
+  "site": "Göbekli Tepe",
+  "kind": "image",
+  "what": "Pillar 43, the Vulture Stone",
+  "source": "Wikimedia Commons",
+  "credit": "Wikimedia Commons; use the credit from its file page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "epc/epc-logo.png",
+  "site": "EPC brand",
+  "kind": "image",
+  "what": "EPC logo",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/epc-head-logo-art.png",
+  "site": "EPC brand",
+  "kind": "image",
+  "what": "EPC head logo art",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/unbounded.woff2",
+  "site": "EPC brand",
+  "kind": "font",
+  "what": "Unbounded, the EPC display font",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/sky-loop.mp4",
+  "site": "Space",
+  "kind": "video",
+  "what": "EPC space background loop",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/sky-still.jpg",
+  "site": "Space",
+  "kind": "image",
+  "what": "Still of the space background",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/water-loop.mp4",
+  "site": "Nature",
+  "kind": "video",
+  "what": "Water loop (The Tapestry)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/earth.jpg",
+  "site": "Space",
+  "kind": "image",
+  "what": "Earth photo (Long Zoom)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/moon.jpg",
+  "site": "Space",
+  "kind": "image",
+  "what": "Moon photo (Long Zoom)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/verne-capsule.png",
+  "site": "Jules Verne",
+  "kind": "image",
+  "what": "Verne moon capsule, cut out",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/verne-capsule-body.png",
+  "site": "Jules Verne",
+  "kind": "image",
+  "what": "Verne capsule body only, cut out (used as the rocket)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/verne-columbiad.png",
+  "site": "Jules Verne",
+  "kind": "image",
+  "what": "The Columbiad cannon engraving",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/urania-centaurus-plate.jpg",
+  "site": "Star charts",
+  "kind": "image",
+  "what": "Urania's Mirror, Centaurus card (1824)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/kepler-mysterium.png",
+  "site": "Sacred geometry",
+  "kind": "image",
+  "what": "Kepler's nested solids, Mysterium Cosmographicum",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/haeckel-circogonia.jpg",
+  "site": "Sacred geometry",
+  "kind": "image",
+  "what": "Haeckel radiolarian plate",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/flammarion-colorized-1.jpg",
+  "site": "Engravings",
+  "kind": "image",
+  "what": "Flammarion engraving, colourised",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/flammarion-colorized-2.png",
+  "site": "Engravings",
+  "kind": "image",
+  "what": "Flammarion engraving, colourised (alt)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/esoteric-tree-painting.jpg",
+  "site": "Engravings",
+  "kind": "image",
+  "what": "Esoteric tree painting",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/signed-saucer-sketch.jpg",
+  "site": "UFO",
+  "kind": "image",
+  "what": "Signed saucer sketch",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/baptism.jpg",
+  "site": "Engravings",
+  "kind": "image",
+  "what": "Baptism artwork (Crop Circle Speak)",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/nervous-system-pair.jpg",
+  "site": "Anatomy",
+  "kind": "image",
+  "what": "Nervous system plates",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/anatomy-circulation.png",
+  "site": "Anatomy",
+  "kind": "image",
+  "what": "Circulation figure (Fig. 3, 19th-century engraving). Dustin likes this style",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/acupuncture-poster.jpg",
+  "site": "Anatomy",
+  "kind": "image",
+  "what": "Acupuncture poster",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/groucho-eclipse-psychedelic.png",
+  "site": "GROUCHO",
+  "kind": "image",
+  "what": "GROUCHO eclipse art, psychedelic",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/groucho-eclipse-blue.png",
+  "site": "GROUCHO",
+  "kind": "image",
+  "what": "GROUCHO eclipse art, blue",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/groucho-eclipse-bw.png",
+  "site": "GROUCHO",
+  "kind": "image",
+  "what": "GROUCHO eclipse art, black and white",
+  "source": "Earlier EPC build",
+  "credit": "Already cleared in an earlier build",
+  "status": "ok"
+ },
+ {
+  "file": "epc/epc-kit.js",
+  "site": "Code",
+  "kind": "code",
+  "what": "Drawing kit: layered title, solids, merkaba, saucer, planets, stars, laser, shock ring, you-are-here arrow, lap dial, Verne rocket, line Earth, engraved photo look",
+  "source": "Where's the One v8, Long Zoom 90, Star Trek Speed Limit",
+  "credit": "Your code",
+  "status": "ok"
+ },
+ {
+  "file": "video/derinkuyu-overview.mp4",
+  "site": "Derinkuyu",
+  "kind": "video",
+  "what": "Slow move toward a barred stone gate in a rock passage, 10.9 s, 1080p",
+  "source": "Dustin's licensed stock (supplied Dec 2026)",
+  "credit": "Licensed stock, purchased by Dustin",
+  "status": "ok"
+ },
+ {
+  "file": "video/derinkuyu-deep-well.mp4",
+  "site": "Derinkuyu",
+  "kind": "video",
+  "what": "Arched tunnels and carved columns, lit by warm lamps, 9.5 s, 1080p",
+  "source": "Dustin's licensed stock (supplied Dec 2026)",
+  "credit": "Licensed stock, purchased by Dustin",
+  "status": "ok"
+ },
+ {
+  "file": "video/derinkuyu-corridor.mp4",
+  "site": "Derinkuyu",
+  "kind": "video",
+  "what": "Narrow carved corridor between rooms, lamp glow, 22.6 s, 1080p",
+  "source": "Dustin's licensed stock (supplied Dec 2026)",
+  "credit": "Licensed stock, purchased by Dustin",
+  "status": "ok"
+ },
+ {
+  "file": "img/plato-bust-cutout.png",
+  "site": "Plato",
+  "kind": "image",
+  "what": "Silanion portrait head of Plato, Capitoline Museums MC1377, background cut out",
+  "source": "Wikimedia Commons (supplied by Dustin)",
+  "credit": "Photo: Marie-Lan Nguyen, CC BY 2.5, via Wikimedia Commons. Confirm on the file page",
+  "status": "ok with credit"
+ },
+ {
+  "file": "img/plato-engraving.jpg",
+  "site": "Plato",
+  "kind": "image",
+  "what": "Profile engraving of Plato, curly hair and beard",
+  "source": "Supplied by Dustin",
+  "credit": "17th-century engraving (public domain artwork). Source of the scan unknown",
+  "status": "check scan source"
+ },
+ {
+  "file": "maps/sea-000.png … maps/sea-260.png (28 frames, 26,000 years ago to today; 080 missing)",
+  "site": "World / sea level",
+  "kind": "image sequence",
+  "what": "Rendered land and shelf sea, 26,000 years ago to today in 1,000-year steps (500-year steps from 24,000 to 26,000). Tan = land, orange = land now underwater, gold line = today's coastline, blue = shallow shelf sea",
+  "source": "Rendered from SLW140 2019 shelf sea extent rasters (Figshare 17216081)",
+  "credit": "Data: De Groeve et al. (2022), Global Ecology and Biogeography 31, 2162–2171, doi:10.1111/geb.13573",
+  "status": "ok with credit; Figshare file license not stated"
+ },
+ {
+  "file": "video/orbs-over-giza.mp4",
+  "site": "Giza / UAP",
+  "kind": "video",
+  "what": "Line of orbs over the Great Pyramid at night, cropped from a Reddit screen recording, 26 s",
+  "source": "Reddit, r/PortalExperiencer, posted by u/TheWhiteWizard65 (\"The Orbs Over Giza\")",
+  "credit": "Courtesy of u/TheWhiteWizard65 via r/PortalExperiencer (good-faith credit)",
+  "status": "ok"
+ },
+ {
+  "file": "img/old-world-map.jpg",
+  "site": "Maps",
+  "kind": "image",
+  "what": "Antique double-hemisphere world map, frame from Dustin's ancient civilizations video",
+  "source": "Dustin's own EPC edit",
+  "credit": "Dustin's own footage",
+  "status": "ok"
+ },
+ {
+  "file": "img/piri-reis-map.jpg",
+  "site": "Maps",
+  "kind": "image",
+  "what": "Piri Reis map detail, frame from Dustin's ancient civilizations video",
+  "source": "Dustin's own EPC edit",
+  "credit": "Dustin's own footage",
+  "status": "ok"
+ },
+ {
+  "file": "audio/atlantis-vo-rough.mp3",
+  "site": "Atlantis piece",
+  "kind": "audio",
+  "what": "Rough voiceover for the Atlantis visualizer, 2:31, with ad libs",
+  "source": "Dustin, recorded Dec 9 2026",
+  "credit": "Dustin's own recording",
+  "status": "rough take"
+ },
+ {
+  "file": "img/yonaguni-steps-diver.jpg",
+  "site": "Yonaguni",
+  "kind": "image",
+  "what": "Diver swimming toward the steps of the Yonaguni Monument",
+  "source": "Wikimedia Commons (supplied by Dustin)",
+  "credit": "Vincent Lou from Shanghai, China, CC BY 2.0, via Wikimedia Commons",
+  "status": "ok with credit; natural vs man-made is contested"
+ },
+ {
+  "file": "img/yonaguni-terrace-diver.jpg",
+  "site": "Yonaguni",
+  "kind": "image",
+  "what": "Diver over the stepped terraces of the Yonaguni Monument",
+  "source": "Wikimedia Commons (supplied by Dustin)",
+  "credit": "Melkov, CC0, via Wikimedia Commons",
+  "status": "ok"
+ },
+ {
+  "file": "img/baiae-mosaic-diver.jpg",
+  "site": "Baiae",
+  "kind": "image",
+  "what": "Diver over a Roman mosaic floor at Baiae",
+  "source": "Alamy Stock Photo (supplied by Dustin)",
+  "credit": "anbusiello / Alamy Stock Photo",
+  "status": "HOLD: paid Alamy image, no license on file; Roman site sunk by volcanic ground movement, not ice melt"
+ },
+ {
+  "file": "video/yonaguni-screen-recording.mp4",
+  "site": "Yonaguni",
+  "kind": "video",
+  "what": "Screen recording: Yonaguni terrace dive footage (about 0-12 s and 35-45 s), with article screenshots in between to crop out",
+  "source": "Screen recording supplied by Dustin, Dec 2026",
+  "credit": "Original source unknown; confirm before publishing",
+  "status": "check source",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "video/earthrise-moon-vertical.mp4",
+  "site": "Space",
+  "kind": "video",
+  "what": "Earthset behind the Moon, shot on iPhone by Artemis II commander Reid Wiseman during the April 6, 2026 lunar flyby; vertical 720x1280, 53 s",
+  "source": "Reid Wiseman's 'Only one chance in this lifetime' post (X/Instagram), Artemis II",
+  "credit": "NASA astronaut Reid Wiseman, Artemis II",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "video/nasa-apollo-digest-clip.mp4",
+  "site": "Space",
+  "kind": "video",
+  "what": "Vintage Apollo animation: lunar module, CSM, Earth from the Moon, 21 s",
+  "source": "NASA Apollo Digest series",
+  "credit": "Courtesy NASA",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "video/nasa-mars-landing-sites.mp4",
+  "site": "Mars",
+  "kind": "video",
+  "what": "Rotating Mars globe with lander sites labeled, 30 s",
+  "source": "NASA",
+  "credit": "Courtesy NASA",
+  "status": "ok",
+  "piece": "Nibiru / Planet X"
+ },
+ {
+  "file": "video/nasa-escapade-mars-magnetosphere.mp4",
+  "site": "Mars",
+  "kind": "video",
+  "what": "ESCAPADE flight through Mars magnetosphere, scientific visualization (not AI), 48 s, 1080p from 4K",
+  "source": "NASA Scientific Visualization Studio, SVS 5503",
+  "credit": "NASA's Scientific Visualization Studio",
+  "status": "ok, label as visualization",
+  "piece": "Nibiru / Planet X"
+ },
+ {
+  "file": "video/noaa-ancient-coral-garden.mp4",
+  "site": "Ocean",
+  "kind": "video",
+  "what": "Deep-sea ancient coral garden, 3.5 min; has NOAA title and speaker lower thirds to crop",
+  "source": "NOAA Ocean Exploration",
+  "credit": "Courtesy of NOAA Ocean Exploration",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "video/noaa-dive08-octopus.mp4",
+  "site": "Ocean",
+  "kind": "video",
+  "what": "Deep-sea dive: corals, dumbo octopus, 59 s",
+  "source": "NOAA Ocean Exploration",
+  "credit": "Courtesy of NOAA Ocean Exploration",
+  "status": "ok",
+  "piece": "spare"
+ },
+ {
+  "file": "img/noaa-dive06-shipwreck-rov.jpg",
+  "site": "Ocean",
+  "kind": "image",
+  "what": "ROV lighting a modern shipwreck",
+  "source": "NOAA Ocean Exploration",
+  "credit": "Courtesy of NOAA Ocean Exploration",
+  "status": "ok; modern wreck, not ancient",
+  "piece": "spare"
+ },
+ {
+  "file": "img/oannes-fish-god-layard-1853.jpg",
+  "site": "Mesopotamia",
+  "kind": "image",
+  "what": "Oannes / fish-cloaked apkallu from Nimrud, engraving, cropped to the single figure",
+  "source": "A. H. Layard, A Second Series of the Monuments of Nineveh (London, 1853), pl. 6, via ISAW NYU",
+  "credit": "A. H. Layard, 1853 (public domain)",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "img/quetzalcoatl-cholula-tovar-codex.jpg",
+  "site": "Mesoamerica",
+  "kind": "image",
+  "what": "Quetzalcoatl, god of the Cholula people, painted page, cropped to the frame",
+  "source": "World Digital Library item 6756, published by the Library of Congress",
+  "credit": "World Digital Library / Library of Congress (no known restrictions)",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "img/tiwanaku-gate-of-the-sun-viracocha.jpg",
+  "site": "Tiwanaku",
+  "kind": "image",
+  "what": "Gate of the Sun photo, vertical crop with the carved figure (often called Viracocha) at top",
+  "source": "Wikimedia Commons, Zonnepoort_tiwanaku.jpg (supplied by Dustin)",
+  "credit": "Wikimedia Commons, Zonnepoort tiwanaku.jpg (public domain, uploaded 14 Dec 2007)",
+  "status": "ok",
+  "piece": "Atlantis"
+ },
+ {
+  "file": "img/tiwanaku-gate-squier-1877.jpg",
+  "site": "Tiwanaku",
+  "kind": "image",
+  "what": "Gate of the Sun engraving with travelers, small (402 px wide)",
+  "source": "E. G. Squier, Peru: Incidents of Travel and Exploration in the Land of the Incas (1877)",
+  "credit": "E. G. Squier, 1877 (public domain)",
+  "status": "ok; low resolution",
+  "piece": "spare"
+ },
+ {
+  "file": "epc/anatomy-nerve-telegraph.jpg",
+  "site": "Anatomy",
+  "kind": "image",
+  "what": "\"Prof. Brain's Telegraph\", Fig. 2: 19th-century engraving of the nervous system on a dark body. Dustin likes this style. Cropped from an Adobe Express screenshot, app badge painted out",
+  "source": "Supplied by Dustin; looks like the same book as the circulation figure (title not confirmed)",
+  "credit": "19th-century engraving; confirm the book and public-domain status",
+  "status": "check: confirm source"
+ },
+ {
+  "file": "epc/cymatics-shamash-meme.jpg",
+  "site": "Cymatics",
+  "kind": "image",
+  "what": "Extra. Social media meme: the Tablet of Shamash (Sippar, 9th century BC) labelled \"cymatic frequency\", \"field amplifier\" and \"magnetic device\", above a cymatics plate still",
+  "source": "Social media screenshot (supplied by Dustin)",
+  "credit": "Meme labels and plate footage are third-party; the original tablet is in the British Museum. The labels are a modern internet claim",
+  "status": "check: reference only, not for use as is"
+ },
+ {
+  "file": "video/ufo-triangle-1999.mp4",
+  "site": "UFO",
+  "kind": "video",
+  "what": "Extra. Night camcorder footage of a triangle of orange lights with a brighter centre light, date stamp 01 09 1999, about 11:52 to 11:53 PM; city buildings in some shots. Screen-recorded from an X post, app interface cropped off; the clip loops once",
+  "source": "Screen recording of an X post by @AbbottEddi5270 (supplied by Dustin)",
+  "credit": "Original camera operator unknown; find the original source and permission before use",
+  "status": "check: rights unknown, reference only"
+ },
+ {
+  "file": "epc/creation-of-adam.jpg",
+  "site": "Paintings",
+  "kind": "image",
+  "what": "The Creation of Adam, Michelangelo, Sistine Chapel ceiling, c. 1508–1512 (cropped, fingers almost touching)",
+  "source": "Wikimedia Commons, Michelangelo_-_Creation_of_Adam_(cropped).jpg",
+  "credit": "Michelangelo, c. 1508–1512. Public-domain artwork; Commons marks this photo public domain. Confirm on the file page",
+  "status": "ok with credit"
+ }
+]

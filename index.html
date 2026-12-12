@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exiting Plato's Cave · Play</title>
+<meta name="description" content="Interactive visualizers from Exiting Plato's Cave. Move the sliders and see for yourself.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Unbounded;font-weight:800;src:url(epc/unbounded.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#05070f;--ink:#e6e4d6;--dim:#8a93b8;--line:#232a45;--panel:rgba(12,17,36,.85);--gold:#ffd21f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:48px max(5vw,18px) 64px}
+.logo{display:block;width:min(260px,60vw);height:auto;margin:0 0 20px}
+h1{font:800 clamp(26px,5vw,44px)/1.1 Unbounded,sans-serif;margin:0 0 10px;letter-spacing:.01em}
+.lede{color:var(--dim);max-width:60ch;margin:0 0 36px}
+h2{font:700 14px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:0 0 12px}
+.pieces{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.pieces a{display:block;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink);text-decoration:none}
+.pieces a:hover,.pieces a:focus-visible{border-color:var(--gold);outline:none}
+.pieces .name{font:800 17px/1.2 Unbounded,sans-serif;margin-bottom:6px}
+.pieces .blurb{color:var(--dim);font-size:14px}
+.soon{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:22px 18px;color:var(--dim)}
+.soon strong{color:var(--gold);font-weight:700}
+footer{margin-top:48px;color:var(--dim);font-size:14px}
+footer a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){#sky{display:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <img class="logo" src="epc/epc-logo.png" alt="Exiting Plato's Cave">
+  <h1>Play</h1>
+  <p class="lede">Interactive visualizers from Exiting Plato's Cave. Move the sliders, try the presets and see the numbers for yourself.</p>
+
+  <h2>Pieces</h2>
+  <ul class="pieces" id="pieces"></ul>
+  <p class="soon" id="soon" hidden><strong>Coming soon.</strong> The first pieces are being built now.</p>
+
+  <footer><a href="https://exitingplatoscave.com">exitingplatoscave.com</a></footer>
+</div>
+
+<script src="epc/epc-kit.js"></script>
+<script>
+/* The list of pieces. To add one, give it its own folder (for example the-stack/index.html)
+   and add a line here: { folder: 'the-stack', name: 'The Stack', blurb: 'What a billion dollars looks like.' } */
+const PIECES = [
+];
+
+const list = document.getElementById('pieces');
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+if (PIECES.length === 0) {
+  document.getElementById('soon').hidden = false;
+} else {
+  list.innerHTML = PIECES.map(p =>
+    '<li><a href="' + esc(p.folder) + '/"><div class="name">' + esc(p.name) + '</div><div class="blurb">' + esc(p.blurb || '') + '</div></a></li>'
+  ).join('');
+}
+
+/* Twinkling star field behind the page, drawn with the shared kit. */
+const sky = document.getElementById('sky'), z = sky.getContext('2d'), field = EPC.starfield(220);
+function size() { const d = Math.min(window.devicePixelRatio || 1, 2); sky.width = innerWidth * d; sky.height = innerHeight * d; }
+size(); addEventListener('resize', size);
+function frame(now) {
+  z.fillStyle = '#05070f'; z.fillRect(0, 0, sky.width, sky.height);
+  EPC.stars(z, field, sky.width, sky.height, now / 1000, .8);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
