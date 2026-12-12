@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Jost:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE curious, plain, EPC visualizer series
+   IDEA every amount as a real stack of $100 bills rising straight up, ground to orbit
+   PICTURE one 9:16 film drawn in code; Earth is NASA's Blue Marble
+   COLOUR EPC ground #03050c, six EPC stack colours, cream type, bill green stack with a gold glow
+   TYPE Unbounded 800 layered (EPC) on screen, Inter for subtitles, Jost for the page
+   LAYOUT stage, scrubber, transport, export */
+@font-face{font-family:"Unbounded";src:url(art/unbounded.woff2) format("woff2");font-weight:200 900}
+:root{color-scheme:dark;--bg:#03050c;--panel:#0b1022;--ink:#e6e4d6;--mut:#a7accc;--line:#1d2441;--gold:#d0c709}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:900px;margin:0 auto}
+h1{font:600 clamp(28px,5vw,42px)/1.05 Jost,system-ui,sans-serif;margin:0 0 8px}
+p{margin:0 0 8px;color:var(--mut);max-width:64ch}
+.stage{position:relative;margin:12px auto 0;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:9/16;width:min(100%,calc(min(78vh,820px)*9/16))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+button{font:500 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid #0fa6a4;outline-offset:2px}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--gold);height:44px}
+output{font:600 15px Jost,system-ui,sans-serif;min-width:7em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font:500 16px Jost,system-ui,sans-serif;min-height:32px}
+video{width:min(100%,320px);display:block;margin:10px auto 0;border-radius:10px}
+.small{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>The Stack, 65 seconds</h1>
+<p>Every amount stacked in $100 bills, from your feet to past the satellites. Tap Play for the dings. Music goes on in post.</p>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="stage" id="st"><canvas id="cv"></canvas></div>
+<div class="bar"><input type="range" id="scrub" min="0" max="650" value="0" aria-label="Timeline"><output id="tc">0:00 / 1:05</output></div>
+<div class="bar"><button id="play" aria-pressed="false">Play</button><button id="restart">Restart</button><button id="snd" aria-pressed="true">Dings on</button></div>
+<details><summary>Export MP4 (1080 × 1920)</summary>
+<div class="bar"><button id="go">Render MP4</button></div>
+<p class="small" id="rs">Renders all 1,950 frames at 30 fps with the dings baked in and no music. Best in Chrome on a computer; it takes a few minutes.</p>
+<p class="small" id="dt"></p>
+<video id="out" controls playsinline hidden></video>
+</details>
+<details><summary>The numbers</summary>
+<p class="small">One bill is 0.0043 inches (0.109 mm) thick, every denomination (Bureau of Engraving and Printing). Height = dollars ÷ 100 × 0.109 mm. Median household income $87,599 → 9.6 cm. $1 million → 1.09 m. $1 billion → 1.09 km (the tallest building, Burj Khalifa, is 828 m). Ending homelessness in the U.S., about $20 billion a year (a HUD official's 2012 estimate, still the most cited; newer estimates vary) → 21.8 km (jets cruise about 10.7 km). Housing First costs about $16,479 per person per year and returns about $18,247 in benefits (2022 study). Cost of doing nothing: a chronically homeless person costs taxpayers about $35,000 a year (National Alliance to End Homelessness, 2016). All 935 U.S. billionaires hold about $8.1 trillion; at 5% that earns about $405 billion a year, so $20 billion is about 18 days. Hydra: 5% a year on $849.7 billion is $42.5 billion, so a $20 billion slice comes back every year with $22.5 billion to spare. One person's net worth, $849.7 billion → 928 km (the Space Station orbits about 410 km up). The stack's width is exaggerated so you can see it; its height is true.</p>
+</details>
+<p class="small" style="margin-top:14px">Made in code, no AI-generated frames. Earth: NASA Blue Marble, Apollo 17, 1972 (public domain).</p>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<script>
+{
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,f)=>a+(b-a)*f,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),bell=(t,a,b,f=.35)=>Math.min(ease((t-a)/f),1-ease((t-(b-f))/f));
+const $=id=>document.getElementById(id),cv=$('cv'),st=$('st'),z=cv.getContext('2d');
+let W=0,H=0,DPR=1,rendering=false;const setSize=(w,h,d)=>{W=w;H=h;DPR=d;};
+new ResizeObserver(()=>{if(rendering)return;const d=Math.min(2,devicePixelRatio||1);setSize(st.clientWidth,st.clientHeight,d);cv.width=Math.round(W*d);cv.height=Math.round(H*d);}).observe(st);
+const im=s=>{const i=new Image();i.src=s;return i;},earth=im('art/earth.jpg'),logo=im('art/epc-logo.png'),still=im('art/sky-still.jpg');
+const vid=document.createElement('video');vid.src='art/sky.mp4';vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload='auto';
+const STACK=['#0fa6a4','#7a3f8e','#d93895','#e69b30','#d0c709'],CREAM='#e6e4d6',INK='#cfd6ff';
+const END=65,R_E=6371e3,BILL=0.10922e-3,hOf=d=>d/100*BILL;
+const DINGS=[.5,5.4,12,18.4,24.8,27.6,34.7,40.2,45.4,51,54,56.6,59.4,62.5];
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const STARS=Array.from({length:220},()=>[rnd(),rnd(),rnd(),rnd()]);
+const U=()=>Math.min(W,H*9/16);
+
+/* ---------- timeline: stack amount and camera (top of view, metres) ---------- */
+const SEG=[ // [t0,t1,amount at t1,top of view at t1]
+ [0,.5,849.7e9,1.32e6],[4,5.4,87599,2.3],[10.6,12,1e6,2.3],[16.6,18.4,1e9,1500],[23,24.8,20e9,30000],[32.5,34.7,849.7e9,1.36e6],[51,65,849.7e9,1.5e6]];
+function state(t){let amt=1e8,top=1.32e6;
+ for(const[a,b,A,T]of SEG){if(t>=b){amt=A;top=T;continue;}if(t>a){const f=a===0?1-Math.pow(1-(t-a)/(b-a),3):ease((t-a)/(b-a));amt=Math.pow(10,lerp(Math.log10(amt),Math.log10(A),f));top=Math.pow(10,lerp(Math.log10(top),Math.log10(T),f));}break;}
+ const HY0=41.5,HY1=50;if(t>HY0){const yrs=Math.min(t,HY1)-HY0,n=Math.floor(yrs),f=yrs-n;amt=849.7e9+22.5e9*n+(f<.12?-20e9*(f/.12):-20e9+42.5e9*ease((f-.12)/.88));if(t>=HY1)amt=849.7e9+22.5e9*8.5;}
+ return{amt,h:hOf(amt),top};}
+const HEAD=['.1111..','111131.','1111111','11.....','111111.'];
+function sprite(px,py,p,flip,col,a=1){z.save();z.globalAlpha*=a;for(let r=0;r<HEAD.length;r++)for(let c=0;c<HEAD[r].length;c++){const ch=HEAD[r][c];if(ch==='.')continue;z.fillStyle=ch==='3'?CREAM:col;const cc=flip?HEAD[r].length-1-c:c;z.fillRect(px+cc*p,py+r*p,p+.5,p+.5);}z.restore();}
+function hydra(t,cx,gy,s,sw){const HY0=41.5,HY1=50;if(t<HY0-1||t>HY1+1.2)return;const yrs=clamp(t,HY0,HY1)-HY0,n=Math.floor(yrs),f=yrs-n,app=ease((t-(HY0-1))/.6)*(1-ease((t-HY1-.6)/.6));
+ const top=gy-state(t).h*s,p=Math.max(3,Math.round(U()*.009)),heads=Math.min(9,3+n+(f>.5?1:0)),cols=['#0fa6a4','#d93895','#e69b30','#7a3f8e','#d0c709'];
+ z.save();z.globalAlpha=app;
+ /* body: a pixel mound sitting on the stack */
+ z.fillStyle='#0fa6a4';for(let r=0;r<4;r++){const w=(10-r*2)*p;z.fillRect(Math.round(cx-w/2),Math.round(top-(r+1)*p),w,p+.5);}
+ for(let i=0;i<heads;i++){const k=heads===1?.5:i/(heads-1),ang=lerp(-1.15,1.15,k),L=U()*(.1+.02*Math.sin(i*1.7)),grow=(i===heads-1&&f>.5&&f<.8)?ease((f-.5)/.3):1,col=cols[i%5];
+  let hx=cx,hy=top-3*p;for(let j=1;j<=10;j++){const q=j/10*grow,wob=Math.sin(t*4+i*1.3+q*4)*p*1.2;const x=cx+Math.sin(ang)*L*q+Math.cos(ang)*wob,y=top-3*p-Math.cos(ang)*L*q*1.1;z.fillStyle=col;z.fillRect(Math.round(x/p)*p-p/2,Math.round(y/p)*p-p/2,p*1.4,p*1.4);hx=x;hy=y;}
+  if(grow>.3)sprite(Math.round(hx/p)*p-(ang<0?6:1)*p,Math.round(hy/p)*p-3*p,p,ang<0,col,grow);}
+ /* chopped head + $20B slice flying off */
+ for(let k=0;k<=n;k++){const age=yrs-k;if(age<0||age>1.4||t<HY0)continue;const base=849.7e9+22.5e9*k,ty=gy-hOf(base)*s,hh=hOf(20e9)*s,x=cx+age*U()*.33,y=ty-U()*.12+age*age*U()*.5,al=Math.max(0,1-age/1.4);
+  z.save();z.globalAlpha*=al;z.shadowColor='#0fa6a4';z.shadowBlur=U()*.03;z.fillStyle='#0fa6a4';z.translate(x,y);z.rotate(age*2.5);z.fillRect(-sw/2,-hh/2,sw,hh);z.restore();sprite(x+sw,y-4*p,p,false,'#e8489c',al);
+  z.save();z.globalAlpha*=al;z.font=`800 ${Math.round(U()*.03)}px Unbounded,sans-serif`;z.fillStyle='#0fa6a4';z.textAlign='left';z.fillText('$20B',x+sw+9*p,y);z.restore();}
+ z.restore();
+ /* the clock */
+ if(t>=HY0){z.save();z.textAlign='center';z.shadowColor='#000';z.shadowBlur=10;z.font=`800 ${Math.round(U()*.034)}px Unbounded,sans-serif`;z.fillStyle='#d0c709';z.fillText('$1,347 EVERY SECOND',W*.5,gy+U()*.1);z.font=`800 ${Math.round(U()*.044)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.fillText('YEAR '+Math.min(9,n+1)+' · EARNED $'+(42.5*yrs).toFixed(1)+'B',W*.5,gy+U()*.17);z.restore();}}
+
+/* ---------- drawing helpers ---------- */
+const glow=(x,y,r,c)=>{const g=z.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');z.fillStyle=g;z.beginPath();z.arc(x,y,r,0,TAU);z.fill();};
+function wrapT(t,m){const w=t.split(' '),o=[];let c='';for(const x of w){const n=c?c+' '+x:x;if(z.measureText(n).width>m&&c){o.push(c);c=x;}else c=n;}if(c)o.push(c);return o;}
+function layered(lines,y,ts){z.textAlign='center';z.font=`800 ${ts}px Unbounded,Unbounded,sans-serif`;const dd=Math.max(2,ts*.07);let yy=y;for(const l of lines){for(let i=STACK.length-1;i>=0;i--){z.fillStyle=STACK[i];z.fillText(l,W/2,yy+(i+1)*dd);}z.fillStyle=CREAM;z.fillText(l,W/2,yy);yy+=ts*1.24;}return yy;}
+function subs(lines,y,ss){z.textAlign='center';z.font=`800 ${ss}px Unbounded,sans-serif`;const dd=Math.max(1.5,ss*.07);let yy=y;for(const l of lines){z.save();z.shadowColor='rgba(3,5,12,.9)';z.shadowBlur=ss*.5;for(let i=STACK.length-1;i>=0;i--){z.fillStyle=STACK[i];z.fillText(l,W/2,yy+(i+1)*dd);}z.restore();z.fillStyle=CREAM;z.fillText(l,W/2,yy);yy+=ss*1.45;}return yy;}
+function card(a,head,sub,sub2){if(a<=.01)return;z.save();z.globalAlpha=a;const ts=Math.round(U()*.08),ss=Math.round(U()*.04);z.font=`800 ${ts}px Unbounded,Unbounded,sans-serif`;let y=layered(wrapT(head,W*.9),H*.085+ts,ts);
+ z.font=`800 ${ss}px Unbounded,sans-serif`;if(sub)y=subs(wrapT(sub.toUpperCase(),W*.9),y+ss*.7,ss);if(sub2)subs(wrapT(sub2.toUpperCase(),W*.9),y+ss*.5,ss);z.restore();}
+const TV=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],TE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+function merkaba(cx,cy,r,t,a=1){if(a<=.01)return;const ay=t*1.3,ax=.5+Math.sin(t*.6)*.2,pr=v=>{let[x,y,q]=v;const c=Math.cos(ay),s=Math.sin(ay);[x,q]=[x*c+q*s,-x*s+q*c];const c2=Math.cos(ax),s2=Math.sin(ax);[y,q]=[y*c2-q*s2,y*s2+q*c2];return[cx+x*r*.58,cy-y*r*.58];};
+ z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';glow(cx,cy,r*1.5,'rgba(217,56,149,.35)');[TV.map(pr),TV.map(v=>pr(v.map(q=>-q)))].forEach((P,si)=>{for(const pass of[0,1]){z.strokeStyle=pass?(si?CREAM:'#e8489c'):(si?'rgba(230,228,214,.3)':'rgba(232,72,156,.3)');z.lineWidth=Math.max(1,U()/(pass?300:110));for(const[i,j]of TE){z.beginPath();z.moveTo(...P[i]);z.lineTo(...P[j]);z.stroke();}}});z.restore();}
+function arrow(t0,t,x,y,label,s=1,al=1){const u=t-t0;if(u<0||al<=.01)return;const pop=u<.22?lerp(2.4,.92,ease(u/.22)):u<.34?lerp(.92,1,ease((u-.22)/.12)):1,fs=Math.round(U()*.05*s);z.save();z.globalAlpha=Math.min(1,u/.06)*al;z.translate(x,y);z.scale(pop,pop);
+ z.font=`800 ${fs}px Unbounded,sans-serif`;const bw=z.measureText(label).width+fs*.8,bh=fs*1.35,ty=-bh-fs*.75;z.shadowColor='rgba(0,0,0,.8)';z.shadowBlur=fs*.4;z.fillStyle='#d0c709';z.beginPath();z.roundRect(-bw/2,ty,bw,bh,fs*.18);z.fill();z.beginPath();z.moveTo(-fs*.42,ty+bh-1);z.lineTo(fs*.42,ty+bh-1);z.lineTo(0,0);z.closePath();z.fill();
+ z.shadowBlur=0;z.fillStyle='#111';z.textAlign='center';z.textBaseline='middle';z.fillText(label,0,ty+bh/2+fs*.04);z.restore();}
+function fmtH(m){return m<1?(m*100).toFixed(1)+' cm':m<1000?m.toFixed(2)+' m':m<1e5?(m/1000).toFixed(1)+' km':Math.round(m/1000).toLocaleString('en-US')+' km';}
+function fmtD(d){return d<1e6?'$'+Math.round(d).toLocaleString('en-US'):d<1e9?'$'+(d/1e6).toFixed(d<1e7?2:1)+' million':d<1e12?'$'+(d/1e9).toFixed(d<1e10?2:1)+' billion':'$'+(d/1e12).toFixed(2)+' trillion';}
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,5,10])if(m*p>=v)return m*p;return 10*p;}
+
+/* ---------- one frame, fully set by t ---------- */
+function frame(t){z.setTransform(DPR,0,0,DPR,0,0);z.globalCompositeOperation='source-over';z.globalAlpha=1;z.fillStyle='#03050c';z.fillRect(0,0,W,H);
+ const S=state(t),topY=H*.38,bottom=H*.94;
+ let gy=H*.82,s=(gy-topY)/S.top;const er=R_E*s;if(bottom-2*er>gy){s=(bottom-topY)/(S.top+2*R_E);gy=bottom-2*R_E*s;}
+ const R=R_E*s,cx=W/2,space=clamp((Math.log10(S.top)-3.3)/1.3,0,1);
+ /* EPC head loop, then sky to space */
+ const src=vid.readyState>=2?vid:still;if(src.complete!==false&&(src.naturalWidth||src.videoWidth)){z.globalAlpha=.22;z.drawImage(src,0,0,W,H);z.globalAlpha=1;}
+ const sk=z.createLinearGradient(0,0,0,gy);sk.addColorStop(0,`rgba(3,5,12,${.35+.6*space})`);sk.addColorStop(1,`rgba(15,90,140,${.55*(1-space)})`);z.fillStyle=sk;z.fillRect(0,0,W,H);
+ for(const p of STARS){z.globalAlpha=space*(.25+.5*Math.abs(Math.sin(t*1.3+p[2]*9)));z.fillStyle=INK;const r=Math.max(1,W/420)*(1+p[3]);z.fillRect(p[0]*W,p[1]*H,r,r);}z.globalAlpha=1;
+ /* weather-satellite ring and Earth */
+ if(S.top>4e6){const ga=clamp((Math.log10(S.top)-6.7)/.4,0,1),gr=(R_E+35786e3)*s;z.save();z.globalAlpha=ga*.7;z.strokeStyle=INK;z.setLineDash([8,10]);z.lineWidth=2;z.beginPath();z.arc(cx,gy+R,gr,0,TAU);z.stroke();z.setLineDash([]);z.font=`600 ${Math.round(U()*.03)}px Unbounded,sans-serif`;z.fillStyle=INK;z.textAlign='center';z.fillText('weather satellites · 35,786 km up',cx,gy+R+gr+U()*.045);z.restore();}
+ if(R<40000){z.save();glow(cx,gy+R,R*1.12,'rgba(99,195,196,.35)');z.beginPath();z.arc(cx,gy+R,R,0,TAU);z.clip();if(earth.naturalWidth){const k=R/200>1?1:1;z.drawImage(earth,cx-R*1.19,gy+R-R*1.19,R*2.38,R*2.38);}z.restore();z.strokeStyle='rgba(99,195,196,.7)';z.lineWidth=Math.max(2,W/300);z.beginPath();z.arc(cx,gy+R,R+1,0,TAU);z.stroke();}
+ else{const g=z.createLinearGradient(0,gy,0,H);g.addColorStop(0,'#0e3a3a');g.addColorStop(1,'#03050c');z.fillStyle=g;z.fillRect(0,gy,W,H-gy);z.save();z.globalCompositeOperation='lighter';z.lineWidth=Math.max(1,W/500);for(let r=0;r<10;r++){const y=gy+Math.pow(r/9,1.7)*(H-gy);z.strokeStyle=`hsla(${(170+r*18+t*40)%360},80%,55%,${.25+.4*r/9})`;z.beginPath();z.moveTo(0,y);z.lineTo(W,y);z.stroke();}z.restore();z.strokeStyle='#0fa6a4';z.lineWidth=3;z.beginPath();z.moveTo(0,gy);z.lineTo(W,gy);z.stroke();}
+ /* altitude ruler */
+ {const st=niceStep(S.top/5),x=W*.06;z.save();z.strokeStyle='rgba(207,214,255,.45)';z.fillStyle='rgba(207,214,255,.75)';z.lineWidth=2;z.font=`500 ${Math.round(U()*.026)}px Unbounded,sans-serif`;z.textAlign='left';z.beginPath();z.moveTo(x,gy);z.lineTo(x,gy-S.top*s);z.stroke();for(let v=st;v<=S.top*1.001;v+=st){const y=gy-v*s;if(y<topY*.85)break;z.beginPath();z.moveTo(x,y);z.lineTo(x+14,y);z.stroke();z.fillText(fmtH(v).replace('.0 ',' ').replace('.00 ',' '),x+20,y+8);}z.restore();}
+ /* landmarks */
+ const lmA=(lo,hi)=>clamp((Math.log10(S.top)-Math.log10(lo))/.25,0,1)*clamp((Math.log10(hi)-Math.log10(S.top))/.25,0,1);
+ const lab=(txt,x,y,al,align='center')=>{if(al<=.01)return;z.save();z.globalAlpha=al;z.font=`600 ${Math.round(U()*.03)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.textAlign=align;z.shadowColor='#000';z.shadowBlur=6;z.fillText(txt,x,y);z.restore();};
+ {const a=lmA(.6,40);if(a>0){z.save();z.globalAlpha=a;const s2=s,hx=W*.36,P=(x,y)=>[hx+x*s2,gy-y*s2];z.fillStyle=CREAM;const head=P(0,1.62);z.beginPath();z.arc(head[0],head[1],.12*s2,0,TAU);z.fill();const r=(x0,y0,w,h)=>{const p=P(x0,y0+h);z.fillRect(p[0],p[1],w*s2,h*s2);};r(-.17,.92,.34,.56);r(-.15,0,.12,.92);r(.03,0,.12,.92);r(-.28,.95,.09,.5);r(.19,.95,.09,.5);z.restore();lab('1.75 m person',hx,gy+U()*.06,a);}}
+ {const a=lmA(150,9000);if(a>0){z.save();z.globalAlpha=a*.85;const bx=W*.3,P=(x,y)=>[bx+x*s,gy-y*s];z.fillStyle='rgba(230,228,214,.75)';z.beginPath();z.moveTo(...P(-38,0));z.lineTo(...P(-30,300));z.lineTo(...P(-16,560));z.lineTo(...P(-6,700));z.lineTo(...P(0,828));z.lineTo(...P(6,700));z.lineTo(...P(16,560));z.lineTo(...P(30,300));z.lineTo(...P(38,0));z.fill();z.restore();lab('tallest building · 828 m',bx,gy-828*s-U()*.02,a);}}
+ {const a=lmA(2500,250000);if(a>0){
+    const jy=gy-10700*s,jx=W*.84;z.save();z.globalAlpha=a;z.fillStyle=CREAM;z.font=`700 ${Math.round(U()*.06)}px Unbounded,sans-serif`;z.textAlign='center';z.fillText('✈',jx,jy+U()*.02);z.restore();lab('jets cruise',jx,jy-U()*.05,a);lab('10.7 km',jx,jy+U()*.065,a);}}
+ {const a=lmA(60000,2e7);if(a>0){const y=gy-410e3*s;z.save();z.globalAlpha=a*.8;z.strokeStyle=INK;z.setLineDash([10,12]);z.lineWidth=2;z.beginPath();z.moveTo(W*.1,y);z.lineTo(W*.95,y);z.stroke();z.restore();lab('Space Station · 410 km',W*.56,y-U()*.018,a,'left');}}
+ /* the stack */
+ const hp=S.h*s,sw=Math.max(.156*s,U()*.022),top=gy-hp;
+ if(hp>.5){const g=z.createLinearGradient(cx-sw/2,0,cx+sw/2,0);g.addColorStop(0,'#5f7d5a');g.addColorStop(.5,'#c8d6ae');g.addColorStop(1,'#4a6447');z.fillStyle=g;z.fillRect(cx-sw/2,top,sw,hp);
+  if(sw>40){z.globalAlpha=.22;z.fillStyle='#03050c';const step=Math.max(3,BILL*100*s);for(let y=gy;y>top;y-=step)z.fillRect(cx-sw/2,y,sw,1);z.globalAlpha=1;}
+  z.save();z.shadowColor='#d0c709';z.shadowBlur=U()*.05;z.strokeStyle='rgba(208,199,9,.85)';z.lineWidth=Math.max(2,W/400);z.strokeRect(cx-sw/2,top,sw,hp);z.restore();
+  merkaba(cx,top-U()*.05,U()*.045,t,clamp((hp-40)/60,0,1)*(1-bell(t,40.5,51.2,.6)));
+  z.save();z.textAlign='left';z.shadowColor='#000';z.shadowBlur=8;const tx=cx+sw/2+U()*(.035+.13*bell(t,40.5,51.2,.6)),ty=clamp(top+U()*.02,topY*.9,gy-U()*.03);z.font=`800 ${Math.round(U()*.04)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.fillText(fmtH(S.h),tx,ty);z.font=`600 ${Math.round(U()*.03)}px Unbounded,sans-serif`;z.fillStyle='#d0c709';z.fillText(fmtD(S.amt),tx,ty+U()*.042);z.restore();
+  if(.156*s<U()*.022){z.save();z.font=`500 ${Math.round(U()*.024)}px Unbounded,sans-serif`;z.fillStyle='rgba(207,214,255,.6)';z.textAlign='right';z.fillText('stack width exaggerated, height true',W*.96,H*.975);z.restore();}}
+ hydra(t,cx,gy,s,sw);
+ /* cards */
+ card(bell(t,.5,4.1,.2),"ONE PERSON'S MONEY",'stacked in $100 bills');
+ card(bell(t,4.1,5.6,.3),"LET'S START SMALL");
+ card(bell(t,5.6,10.7),'$87,599','Median household income','9.6 cm of $100 bills');
+ card(bell(t,12,16.7),'$1 MILLION','1.09 meters. About waist-high.');
+ card(bell(t,18.4,23.1),'$1 BILLION','1.09 km. Taller than the tallest building on Earth.');
+ card(bell(t,24.8,27.6),'$20 BILLION A YEAR','To end homelessness in the U.S. (HUD estimate)','21.8 km. Twice as high as jets fly.');
+ card(bell(t,27.6,32.6),'AND IT PAYS FOR ITSELF','One person left on the street costs taxpayers about $35,000 a year.','Housing First costs $16,479. Fewer ER visits, hospital stays and jail nights.');
+ card(bell(t,34.7,40.2),'$849.7 BILLION',"One person's net worth.",'928 km. Twice as high as the Space Station.');
+ card(bell(t,40.2,45.4),'AT 5%, IT EARNS $42.5 BILLION A YEAR','Without lifting a finger.');
+ card(bell(t,45.4,51),'CUT OFF $20 BILLION. IT GROWS BACK.','Every year. Forever. And it still gets bigger.');
+ card(bell(t,51,54),'ALL U.S. BILLIONAIRES TOGETHER:','18 days of interest.');
+ card(bell(t,54,56.6),"SO IT'S A CHOICE.");
+ card(bell(t,56.6,59.4),'THE GOVERNMENT IS FUNCTIONING AS INTENDED.');
+ card(bell(t,59.4,62.6),'OUR PROBLEMS ARE SOLVABLE,','but first we need people to understand perspective and scale.');
+ /* end card */
+ const ea=ease((t-62.5)/.35);if(ea>0){z.save();z.globalAlpha=ea*.92;z.fillStyle='#03050c';z.fillRect(0,0,W,H);z.restore();z.save();z.globalAlpha=ea;const ts=Math.round(U()*.075);layered(['SEND THIS TO…','EVERYONE?'],H*.3,ts);if(logo.naturalWidth){const lw=U()*.42,lh=lw*logo.naturalHeight/logo.naturalWidth;z.drawImage(logo,W/2-lw/2,H*.5,lw,lh);}subs(['exitingplatoscave.com'],H*.5+U()*.3,Math.round(U()*.036));z.restore();}
+ /* hit flash on the opening slam */
+ if(t>.5&&t<.9){z.globalAlpha=(1-(t-.5)/.4)*.5;z.fillStyle='#fff';z.fillRect(0,0,W,H);z.globalAlpha=1;}}
+window.__frame=(t,w=1080,h=1920)=>{cv.width=w;cv.height=h;setSize(w,h,1);rendering=true;frame(t);};
+
+/* ---------- dings ---------- */
+let ac=null,SND=true;const tone=(c,at,dest)=>{for(const[f,v]of[[1568,.18],[3136,.06]]){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.005);g.gain.exponentialRampToValueAtTime(.0001,at+.9);o.connect(g).connect(dest);o.start(at);o.stop(at+1);}};
+const ding=()=>{if(ac&&SND)tone(ac,ac.currentTime,ac.destination);};
+$('dt').textContent='Ding times: '+DINGS.map(d=>d.toFixed(1)+' s').join(', ')+'.';
+
+/* ---------- transport ---------- */
+let T=0,playing=false,last=performance.now(),scrubbing=false;const scrub=$('scrub'),tc=$('tc');const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+$('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Play';e.target.setAttribute('aria-pressed',String(playing));if(playing){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(_){ac=null;}}};
+$('restart').onclick=()=>{T=0;};$('snd').onclick=e=>{SND=!SND;e.target.textContent=SND?'Dings on':'Dings off';e.target.setAttribute('aria-pressed',String(SND));};
+scrub.oninput=()=>{scrubbing=true;T=+scrub.value/10;};scrub.onchange=()=>{scrubbing=false;};
+const syncV=()=>{if(!vid.duration||rendering)return;const want=T%vid.duration;if(playing){if(vid.paused)vid.play().catch(()=>{});if(Math.abs(vid.currentTime-want)>.35)vid.currentTime=want;}else{if(!vid.paused)vid.pause();if(Math.abs(vid.currentTime-want)>.05)vid.currentTime=want;}};
+const loop=now=>{syncV();const dt=Math.min(.05,(now-last)/1000);last=now;if(!rendering&&W){if(playing&&!scrubbing){const T0=T;T+=dt;if(T>=END)T-=END;for(const d of DINGS)if((T0<d&&T>=d)||(T<T0&&T>=d))ding();}frame(T);if(!scrubbing)scrub.value=Math.round(T*10);tc.textContent=`${mmss(T)} / ${mmss(END)}`;}requestAnimationFrame(loop);};
+requestAnimationFrame(loop);
+
+/* ---------- export: every frame on your machine ---------- */
+$('go').onclick=async()=>{const rs=$('rs');if(rendering)return;if(!('VideoEncoder' in window)||typeof Mp4Muxer==='undefined'){rs.textContent='This browser can’t encode video here. Open the page in Chrome on a computer.';return;}
+ const w=1080,h=1920,fps=30,total=END*fps;let cfg={codec:'avc1.640028',width:w,height:h,bitrate:16e6,framerate:fps};try{if(!(await VideoEncoder.isConfigSupported(cfg)).supported)cfg.codec='avc1.4d0028';}catch(_){}
+ try{await document.fonts.load('800 40px Unbounded');await document.fonts.load('600 40px Inter');await logo.decode();await earth.decode();}catch(_){}
+ const sr=48000;let aud=null;const acfg={codec:'mp4a.40.2',sampleRate:sr,numberOfChannels:2,bitrate:192000};
+ try{if('AudioEncoder' in window&&(await AudioEncoder.isConfigSupported(acfg)).supported){const oc=new OfflineAudioContext(2,END*sr,sr);for(const d of DINGS)tone(oc,d,oc.destination);aud=await oc.startRendering();}}catch(_){aud=null;}
+ const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:w,height:h},...(aud?{audio:{codec:'aac',sampleRate:sr,numberOfChannels:2}}:{}),fastStart:'in-memory'});let failed=null;const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>failed=e});enc.configure(cfg);
+ rendering=true;const keep=[W,H,DPR];cv.width=w;cv.height=h;setSize(w,h,1);const t0=performance.now();
+ try{vid.pause();for(let i=0;i<total&&!failed;i++){const tt=i/fps;if(vid.duration){vid.currentTime=tt%vid.duration;await new Promise(r=>{let d=false;const f=()=>{if(d)return;d=true;vid.removeEventListener('seeked',f);r();};vid.addEventListener('seeked',f);setTimeout(f,600);});}
+   frame(tt);const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();if(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,0));if(i%15===0){rs.textContent=`Rendering frame ${i.toLocaleString()} of ${total.toLocaleString()}…`;await new Promise(r=>setTimeout(r,0));}}
+  await enc.flush();if(aud){const ae=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>failed=e});ae.configure(acfg);const L=aud.getChannelData(0),Rr=aud.getChannelData(1),N=aud.length,step=4800;for(let i=0;i<N;i+=step){const n=Math.min(step,N-i),buf=new Float32Array(n*2);buf.set(L.subarray(i,i+n),0);buf.set(Rr.subarray(i,i+n),n);const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/sr*1e6),data:buf});ae.encode(ad);ad.close();}await ae.flush();}
+  muxer.finalize();if(failed)throw failed;const blob=new Blob([muxer.target.buffer],{type:'video/mp4'}),name='the-stack-60s-1080x1920.mp4';let saved=false;
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:blob});saved=true;}}catch(_){}
+  const v=$('out');v.src=URL.createObjectURL(blob);v.hidden=false;rs.textContent=saved?`Done: saved as ${name} (${(blob.size/1e6).toFixed(0)} MB) in ${Math.round((performance.now()-t0)/1000)} s.`:`Done (${(blob.size/1e6).toFixed(0)} MB). Saving was blocked here, so the video is below: use its menu to download or share it.`;}
+ catch(e){rs.textContent='Render stopped: '+(e.message||e);}
+ rendering=false;setSize(...keep);cv.width=Math.round(keep[0]*keep[2]);cv.height=Math.round(keep[1]*keep[2]);};
+}
+</script>
+</body>
+</html>
