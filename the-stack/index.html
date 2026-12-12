@@ -18,6 +18,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,sy
 a{color:var(--ink)}
 .back{font:500 15px Jost,system-ui,sans-serif;color:var(--mut);text-decoration:none}
 .back:hover{color:var(--ink)}
+.shot{margin:10px 0 0;font-size:.95rem;color:var(--gold)}
 .logo{display:block;width:min(200px,50vw);height:auto;margin:10px 0 6px}
 h1{font:800 clamp(28px,5vw,44px)/1.1 Unbounded,sans-serif;margin:0 0 8px}
 p{margin:0 0 8px;color:var(--mut);max-width:66ch}
@@ -77,6 +78,7 @@ video{width:min(100%,360px);display:block;margin:10px auto 0;border-radius:10px}
   <div>
     <div class="stage tall" id="st"><canvas id="cv"></canvas></div>
     <div class="ro" id="ro" aria-live="polite"></div>
+    <p class="shot">Screenshot it and send it to whoever needs to see it.</p>
   </div>
   <div>
     <div class="box">
@@ -216,6 +218,8 @@ function draw(V){z.setTransform(DPR,0,0,DPR,0,0);z.globalCompositeOperation='sou
  if(still.naturalWidth){const k=Math.max(W/still.naturalWidth,H/still.naturalHeight),iw=still.naturalWidth*k,ih=still.naturalHeight*k;z.globalAlpha=.22;z.drawImage(still,(W-iw)/2,(H-ih)/2,iw,ih);z.globalAlpha=1;}
  const sk=z.createLinearGradient(0,0,0,gy);sk.addColorStop(0,`rgba(3,5,12,${.35+.6*space})`);sk.addColorStop(1,`rgba(15,90,140,${.55*(1-space)})`);z.fillStyle=sk;z.fillRect(0,0,W,H);
  EPC.stars(z,FIELD,W,H,t,space);
+ /* EPC watermark in the back */
+ if(logo.naturalWidth){const lw=U()*(wide?1.1:.82),lh=lw*logo.naturalHeight/logo.naturalWidth;z.save();z.globalAlpha=.07;z.drawImage(logo,cx-lw/2,H*(wide?.5:.46)-lh/2,lw,lh);z.restore();}
  const lmA=(lo,hi)=>clamp((Math.log10(V.top)-Math.log10(lo))/.25,0,1)*clamp((Math.log10(hi)-Math.log10(V.top))/.25,0,1);
  const lab=(txt,x,y,al,align='center')=>{if(al<=.01)return;z.save();z.globalAlpha=al;z.font=`600 ${Math.round(U()*.028)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.textAlign=align;z.shadowColor='#000';z.shadowBlur=6;z.fillText(txt,x,y);z.restore();};
  /* weather satellites and the Moon */
@@ -247,9 +251,13 @@ function draw(V){z.setTransform(DPR,0,0,DPR,0,0);z.globalCompositeOperation='sou
   z.font=`800 ${Math.round(U()*.032)}px Unbounded,sans-serif`;z.fillStyle='#d0c709';z.fillText(hy.gone?'GONE AFTER '+hy.gone+(hy.gone===1?' YEAR':' YEARS'):'EARNS '+fmtS(hy.F*S.rate)+' A YEAR AT '+(+(S.rate*100).toFixed(1))+'%',W*.5,yb);
   z.font=`800 ${Math.round(U()*.04)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.fillText('YEAR '+(hy.gone||hy.n+1)+' · GIVEN AWAY '+fmtS(S.amt*(hy.gone?hy.gone:hy.n+(hy.f>=.15?1:0))),W*.5,Math.min(H*.975,yb+U()*.065));z.restore();}
  card(V.cardA,V.head,V.sub,V.sub2);
+ brand();
  /* end card */
  if(V.endA>0){z.save();z.globalAlpha=V.endA*.92;z.fillStyle='#03050c';z.fillRect(0,0,W,H);z.restore();z.save();z.globalAlpha=V.endA;if(logo.naturalWidth){const lw=U()*.5,lh=lw*logo.naturalHeight/logo.naturalWidth;z.drawImage(logo,W/2-lw/2,H*.42-lh/2,lw,lh);}subs(['play.exitingplatoscave.com'],H*.42+U()*.22,Math.round(U()*.036));z.restore();}}
 function glow(x,y,r,c){EPC.glow(z,x,y,r,c);}
+/* corner mark so every screenshot and video carries the brand */
+function brand(){const wide=W>H,lh=U()*(wide?.06:.055),y0=H*.018;z.save();z.globalAlpha=.85;if(logo.naturalWidth){const lw=lh*logo.naturalWidth/logo.naturalHeight;z.drawImage(logo,W*.03,y0,lw,lh);}
+ z.font=`600 ${Math.round(U()*.022)}px Unbounded,sans-serif`;z.textAlign='right';z.textBaseline='middle';z.fillStyle=CREAM;z.shadowColor='#000';z.shadowBlur=6;z.fillText('play.exitingplatoscave.com',W*.97,y0+lh/2);z.restore();}
 
 /* ---------- cards for the current settings ---------- */
 function presetCard(){const p=cur();return p?[p.head,p.sub]:[fmtD(S.amt).toUpperCase(),'Your stack, in $'+S.bill+' bills'];}
