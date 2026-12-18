@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Look, Ma, My First Existential Crisis (The Zoom Explorer)</title>
+<meta name="claude:search" content="An interactive scale explorer that zooms from the Planck length up to the observable universe. Scroll, drag or use the slider to move through quantum foam, atoms, DNA, a cell, a person, Earth, the solar system and galaxies, with a you-are-here arrow and a size readout. Dark space look with layered display type, like a powers-of-ten or scale-of-the-universe tool.">
+<style>
+/* VOICE playful, plain; IDEA every scale in one continuous zoom, you in the middle
+   PICTURE a 16:9 canvas you scroll through; COLOUR EPC night #03050c, five-layer stack, cream; TYPE Unbounded 800 + Inter */
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:block;src:url(../epc/unbounded.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#03050c;--panel:#0b1022;--ink:#e6e4d6;--dim:#a7accc;--line:#1d2441;--gold:#d0c709;--teal:#0fa6a4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"></head><body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(2vw,12px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+h1{font:800 clamp(24px,3.4vw,40px)/1.05 Unbounded,sans-serif;margin:0}
+.top p{margin:0;color:var(--dim);max-width:60ch}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;cursor:ns-resize}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+</style>
+<div class="wrap">
+  <div class="top"><h1>Look, Ma, My First Existential Crisis <span style="display:block;font-size:.5em;color:var(--dim);margin-top:6px">(The Zoom Explorer)</span></h1><p>Scroll, drag or slide from the smallest length physics can describe to the edge of everything we can see.</p></div>
+  <div class="stage" id="st"><canvas id="cv"></canvas></div>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:#4a557f}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#zr{flex:1;min-width:200px;accent-color:var(--gold);height:44px}
+#ro{font:600 15px Inter;font-variant-numeric:tabular-nums;min-width:11em;text-align:right;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x proximity}
+.chips button{flex:none;min-height:38px;font-weight:400;font-size:14px;scroll-snap-align:start}
+.chips button.on{border-color:var(--gold);color:#fff}
+.small{color:var(--dim);font-size:13px;margin:12px 0 0;max-width:90ch}
+</style>
+  <div class="bar"><button id="dn" aria-label="Zoom in, smaller">Smaller</button><input type="range" id="zr" min="-35.1" max="28.3" step="0.01" value="0.6" aria-label="Scale"><button id="up" aria-label="Zoom out, bigger">Bigger</button><output id="ro"></output></div>
+  <div class="chips" id="chips"></div>
+  <p class="small">Sizes are real; positions are not. Every object is centered so you can compare them. Made in code over public domain art: Earth (NASA Blue Marble, Apollo 17, 1972), Moon (Gregory H. Revera, CC BY-SA 3.0), Ernst Haeckel's radiolarian (1904), Athanasius Kircher's Mundus Subterraneus (1665, Science History Institute), James Nasmyth's The Moon (1874), the Flammarion engraving (1888, colorized). Sunflower footage: Dustin Edward Howard. Drawn stand-ins below the cell will be swapped for archival plates.</p>
+</div>
+<script src="../epc/epc-kit.js"></script>
+<script>
+{
+const E=window.EPC,{TAU,clamp,lerp,ease,STACK,CREAM}=E,SOFT='#cfd6ff',GOLD='#d0c709';
+const $=id=>document.getElementById(id),cv=$('cv'),st=$('st'),z=cv.getContext('2d'),W=1920,H=1080,CX=W/2,CY=H/2+105;
+const im=s=>{const i=new Image();i.src='art/'+s;return i},IMG={earth:im('earth.jpg'),moon:im('moon.jpg'),cell:im('haeckel-circogonia.jpg'),flam:im('flammarion-colorized-2.png'),sky:im('sky-still.jpg'),pico:im('nasmyth-pico-1874.jpg'),micro:im('kircher-microcosm-1665.jpg'),kearth:im('kircher-earth-waters-1665.jpg'),nerves:im('nervous-system-pair.jpg')};
+const ok=i=>i.complete&&i.naturalWidth>0,LY=9.4607e15;const SUN=document.createElement('video');Object.assign(SUN,{src:'art/sunflower-graded.mp4',muted:true,loop:true,playsInline:true,preload:'auto'});SUN.setAttribute('playsinline','');SUN.setAttribute('muted','');addEventListener('pointerdown',()=>SUN.play().catch(()=>{}),{once:true});
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const SF=E.starfield(260);
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'};
+function lab(t,x,y,a,size=26,col=CREAM,al='center'){if(a<=.01)return;z.save();z.globalAlpha*=a;z.font='700 '+size+'px Inter,sans-serif';z.textAlign=al;z.fillStyle=col;z.shadowColor='#000';z.shadowBlur=8;z.fillText(t,x,y);z.restore()}
+function plate(img,x,y,w,a,cap){if(!ok(img)||a<=.01)return;const h=w*img.naturalHeight/img.naturalWidth;z.save();z.globalAlpha=a;z.fillStyle='#e6e4d6';z.fillRect(x-8,y-h/2-8,w+16,h+16);z.drawImage(img,x,y-h/2,w,h);z.restore();if(cap)lab(cap,x+w/2,y+h/2+40,a*.9,22,SOFT)}
+function disc(img,x,y,r){if(!ok(img))return;z.save();z.beginPath();z.arc(x,y,r,0,TAU);z.clip();const k=1.19;z.drawImage(img,x-r*k,y-r*k,r*2*k,r*2*k);z.restore()}
+
+/* ---- precomputed point sets (drawn many times, made once) ---- */
+const GAL=[];for(let i=0;i<2600;i++){const arm=i%4,t=Math.pow(rnd(),.8),sp=(rnd()-.5)*.5*(1-t*.5);GAL.push([t,arm*TAU/4+t*4.6+sp,rnd(),i%9===0?STACK[i%5]:(rnd()<.5?CREAM:SOFT)])}
+for(let i=0;i<600;i++){const t=Math.pow(rnd(),2.2)*.28;GAL.push([t,rnd()*TAU,rnd(),'#ffe6b0'])}
+const LG=[];for(let i=0;i<60;i++)LG.push([(rnd()-.5)*1.7,(rnd()-.5)*1.1,.004+rnd()*.012]);
+const WEB=[];{const nodes=[];for(let i=0;i<46;i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*.95;nodes.push([Math.cos(a)*r,Math.sin(a)*r])}
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const d=Math.hypot(nodes[i][0]-nodes[j][0],nodes[i][1]-nodes[j][1]);if(d<.32)for(let k=0;k<26;k++){const f=rnd();WEB.push([lerp(nodes[i][0],nodes[j][0],f)+(rnd()-.5)*.03,lerp(nodes[i][1],nodes[j][1],f)+(rnd()-.5)*.03])}}
+  nodes.forEach(n=>{for(let k=0;k<30;k++)WEB.push([n[0]+(rnd()-.5)*.06,n[1]+(rnd()-.5)*.06])})}
+const LAN=[];for(let i=0;i<1600;i++){const a=rnd()*TAU,arm=Math.floor(rnd()*7),bend=arm/7*TAU+rnd()*.3,r=Math.pow(rnd(),.7);LAN.push([Math.cos(bend+r*1.3)*r,Math.sin(bend+r*1.3)*r*.8,rnd()])}
+const PHI=(1+Math.sqrt(5))/2;
+const IV=[];for(const s1 of[-1,1])for(const s2 of[-1,1]){IV.push([0,s1,s2*PHI]);IV.push([s1,s2*PHI,0]);IV.push([s2*PHI,0,s1])}
+const IE=[];for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const d=Math.hypot(IV[i][0]-IV[j][0],IV[i][1]-IV[j][1],IV[i][2]-IV[j][2]);if(Math.abs(d-2)<.01)IE.push([i,j])}
+
+/* ---- the rungs: [size in metres, name, line, draw(cx,cy,r,t,a)] ---- */
+const R=[
+[1.6e-35,'Planck length','The smallest length physics can describe. Below it, "size" may stop meaning anything.',(x,y,r,t,a)=>{const n=16,c=r*2/n;z.save();z.globalAlpha=a;z.lineWidth=2;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const px=x-r+i*c,py=y-r+j*c,d=Math.hypot(px+c/2-x,py+c/2-y);if(d>r)continue;const w=Math.sin(t*3+i*1.7+j*2.3)*.5+.5;z.strokeStyle=rgba(STACK[(i+j)%5],.25+.6*w);z.beginPath();z.moveTo(px+c*w,py);z.quadraticCurveTo(px+c*(1-w),py+c/2,px+c*w*.6,py+c);z.stroke()}
+  z.restore();E.glow(z,x,y,r*.5,rgba('#ffffff',.08*a))}],
+[1e-18,'Quarks and electrons','Point-like. No size has ever been measured, only an upper limit around 10⁻¹⁸ m.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';E.glow(z,x,y,r,rgba(STACK[2],.55));E.glow(z,x,y,r*.25,'rgba(255,255,255,.9)');
+  for(let k=0;k<3;k++){z.strokeStyle=rgba(STACK[k*2],.6);z.lineWidth=3;z.beginPath();for(let i=0;i<=80;i++){const an=i/80*TAU,rr=r*(.55+.06*Math.sin(an*7+t*4+k*2));z[i?'lineTo':'moveTo'](x+Math.cos(an)*rr,y+Math.sin(an)*rr)}z.stroke()}z.restore()}],
+[1.7e-15,'Proton','Three quarks bound by the strong force. About 0.0000000000000017 m.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;E.glow(z,x,y,r,rgba('#d93895',.25));z.strokeStyle=rgba(CREAM,.5);z.lineWidth=3;z.beginPath();z.arc(x,y,r,0,TAU);z.stroke();
+  const Q=[0,1,2].map(k=>{const an=t*.8+k*TAU/3;return[x+Math.cos(an)*r*.45,y+Math.sin(an)*r*.45]});
+  z.lineWidth=4;Q.forEach((p,k)=>{const q=Q[(k+1)%3];z.strokeStyle=rgba(GOLD,.7);z.beginPath();for(let i=0;i<=40;i++){const f=i/40,wx=lerp(p[0],q[0],f),wy=lerp(p[1],q[1],f),o=Math.sin(f*TAU*4+t*8)*r*.04;z[i?'lineTo':'moveTo'](wx+o,wy-o)}z.stroke()});
+  Q.forEach((p,k)=>{E.glow(z,p[0],p[1],r*.22,rgba(STACK[[0,2,3][k]],.9));lab(['up','up','down'][k],p[0],p[1]+r*.32,1,24)});z.restore()}],
+[1.06e-10,'Atom','Hydrogen, about 0.1 nanometers. If its nucleus were a pea, the atom would be half a kilometer wide. Almost all empty.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const g=z.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(15,166,164,.35)');g.addColorStop(1,'rgba(15,166,164,0)');z.fillStyle=g;z.beginPath();z.arc(x,y,r,0,TAU);z.fill();
+  for(let k=0;k<3;k++){z.save();z.translate(x,y);z.rotate(k*TAU/6+t*.1);z.strokeStyle=rgba(STACK[k+1],.75);z.lineWidth=3;z.beginPath();z.ellipse(0,0,r*.92,r*.32,0,0,TAU);z.stroke();const an=t*(1.4+k*.3);E.glow(z,Math.cos(an)*r*.92,Math.sin(an)*r*.32,16,'rgba(255,255,255,.95)');z.restore()}
+  E.glow(z,x,y,10,'rgba(255,240,200,1)');lab('← nucleus: too small to see at this scale',x+26,y+8,.9,22,SOFT,'left');z.restore()}],
+[2.5e-9,'DNA','The double helix, about 2.5 nanometers wide. Unwound, the DNA in one of your cells would be about 2 meters long.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const L=r*3.4;z.lineWidth=5;
+  for(let i=0;i<=60;i++){const f=i/60,px=x-L/2+f*L,ph=f*TAU*3+t,y1=y+Math.sin(ph)*r,y2=y+Math.sin(ph+Math.PI)*r;if(i%2===0){z.strokeStyle=rgba(STACK[i/2%5],.7);z.beginPath();z.moveTo(px,y1);z.lineTo(px,y2);z.stroke()}}
+  [0,Math.PI].forEach((o,k)=>{z.strokeStyle=k?CREAM:SOFT;z.lineWidth=8;z.beginPath();for(let i=0;i<=200;i++){const f=i/200,px=x-L/2+f*L,ph=f*TAU*3+t+o;z[i?'lineTo':'moveTo'](px,y+Math.sin(ph)*r)}z.stroke()});z.restore()}],
+[1e-7,'Virus','Most are 20 to 300 nanometers. Many build their shells as icosahedra: twenty triangles.',(x,y,r,t,a)=>{const ay=t*.4,ax=.5;const P=IV.map(([px,py,pz])=>{let x1=px*Math.cos(ay)+pz*Math.sin(ay),z1=-px*Math.sin(ay)+pz*Math.cos(ay);const y1=py*Math.cos(ax)-z1*Math.sin(ax);return[x+x1*r*.53,y+y1*r*.53]});
+  z.save();z.globalAlpha=a;E.glow(z,x,y,r,rgba('#7a3f8e',.3));z.strokeStyle=CREAM;z.lineWidth=4;z.beginPath();IE.forEach(([i,j])=>{z.moveTo(...P[i]);z.lineTo(...P[j])});z.stroke();
+  P.forEach(([px,py],k)=>{const dx=px-x,dy=py-y,l=Math.hypot(dx,dy)||1;z.strokeStyle=STACK[k%5];z.lineWidth=4;z.beginPath();z.moveTo(px,py);z.lineTo(px+dx/l*r*.2,py+dy/l*r*.2);z.stroke();E.glow(z,px+dx/l*r*.22,py+dy/l*r*.22,12,rgba(STACK[k%5],.9))});z.restore()}],
+[2e-4,'A single cell','Haeckel\'s radiolarian, drawn in 1904: about a fifth of a millimeter, and already building an icosahedron.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;if(ok(IMG.cell)){z.beginPath();z.arc(x,y,r,0,TAU);z.clip();const k=r*2.25/IMG.cell.naturalHeight;z.drawImage(IMG.cell,x-IMG.cell.naturalWidth*k/2,y-r*1.18,IMG.cell.naturalWidth*k,IMG.cell.naturalHeight*k)}z.restore();
+  z.save();z.globalAlpha=a*.6;z.strokeStyle=CREAM;z.lineWidth=3;z.beginPath();z.arc(x,y,r,0,TAU);z.stroke();z.restore()}],
+[5e-3,'Ant','About 5 millimeters. Its whole world is a sidewalk crack.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.translate(x,y);z.rotate(Math.sin(t*.6)*.08);E.glow(z,0,0,r*.8,'rgba(230,155,48,.18)');z.fillStyle=CREAM;z.strokeStyle=CREAM;z.lineWidth=Math.max(2,r*.025);
+  [[-r*.62,r*.17],[-r*.1,r*.13],[r*.5,r*.3]].forEach(([ex,ey])=>{z.beginPath();z.ellipse(ex,0,ey*1.25,ey,0,0,TAU);z.fill()});
+  for(let k=0;k<3;k++)for(const sg of[-1,1]){const lx=-r*.2+k*r*.12,w=Math.sin(t*6+k*2+(sg>0?0:Math.PI))*r*.06;z.beginPath();z.moveTo(lx,0);z.lineTo(lx+(k-1)*r*.22+w,sg*r*.32);z.lineTo(lx+(k-1)*r*.34+w,sg*r*.55);z.stroke()}
+  z.beginPath();z.moveTo(-r*.8,-r*.05);z.quadraticCurveTo(-r*1.05,-r*.4,-r*.95,-r*.5);z.moveTo(-r*.8,r*.05);z.quadraticCurveTo(-r*1.05,r*.4,-r*.95,r*.5);z.stroke();z.restore()}],
+[0.3,'Sunflower','About 30 centimeters. It packs its seeds in two sets of spirals, often 34 one way and 55 the other: neighbors in the Fibonacci sequence.',(x,y,r,t,a)=>{const v=SUN;if(v.readyState<2)return;if(v.paused)v.play().catch(()=>{});const vw=v.videoWidth,vh=v.videoHeight,k=2*r/(.62*vh);
+  z.save();z.globalAlpha=a;z.beginPath();z.arc(x,y,r,0,TAU);z.clip();z.drawImage(v,x-.5*vw*k,y-.44*vh*k,vw*k,vh*k);z.restore();z.save();z.globalAlpha=a*.6;z.strokeStyle=CREAM;z.lineWidth=3;z.beginPath();z.arc(x,y,r,0,TAU);z.stroke();z.restore()}],
+[1.75,'You','About 1.75 meters, roughly in the middle of all this, if you count in powers of ten.',(x,y,r,t,a)=>{const im=IMG.micro;if(ok(im)){const h=Math.min(r*2.2,H*.66),w=h*im.naturalWidth/im.naturalHeight;z.save();z.globalAlpha=a;z.fillStyle='#e6e4d6';z.fillRect(x-w/2-8,y-h/2-8,w+16,h+16);z.drawImage(im,x-w/2,y-h/2,w,h);z.restore();
+    E.hereArrow(z,x,y-h/2+h*.26,'YOU ARE HERE',1,Math.max(24,Math.min(48,r*.12)));if(r>250){lab('Kircher, 1665:',x+w/2+34,y-14,a*.9,22,SOFT,'left');lab('the little world of you,',x+w/2+34,y+16,a*.9,22,SOFT,'left');lab('matched to the big one',x+w/2+34,y+46,a*.9,22,SOFT,'left')}}}],
+[828,'Tallest building','828 meters. About 470 of you, stacked.',(x,y,r,t,a)=>{const s=r*2/828,P=(px,py)=>[x+px*s,y+r-py*s];z.save();z.globalAlpha=a*.9;z.fillStyle='rgba(230,228,214,.8)';z.beginPath();[[-38,0],[-30,300],[-16,560],[-6,700],[0,828],[6,700],[16,560],[30,300],[38,0]].forEach((p,i)=>z[i?'lineTo':'moveTo'](...P(...p)));z.fill();z.restore()}],
+[8849,'Mount Everest','8,849 meters. Twenty buildings like the last one, stacked.',(x,y,r,t,a)=>{const s=r*2/8849,b=y+r,P=(px,py)=>[x+px*s,b-py*s];z.save();z.globalAlpha=a;z.fillStyle='#3a4466';z.beginPath();[[-12000,0],[-6000,3200],[-2600,6100],[0,8849],[1800,7300],[4200,5600],[9000,2400],[14000,0]].forEach((q,i)=>z[i?'lineTo':'moveTo'](...P(...q)));z.fill();
+  z.fillStyle=CREAM;z.beginPath();[[-2600,6100],[0,8849],[1800,7300],[900,7000],[-200,7600],[-1300,6700]].forEach((q,i)=>z[i?'lineTo':'moveTo'](...P(...q)));z.fill();z.restore()}],
+[6e5,'Hurricane','A big one is about 600 kilometers across. Remember this shape.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';const rot=-t*.25;for(let i=0;i<2600;i++){const [tt,an,sv]=GAL[i],aa=an+rot,px=x+Math.cos(aa)*tt*r,py=y+Math.sin(aa)*tt*r;z.fillStyle='rgba(235,240,255,'+(.25+.45*sv)+')';const d=2+sv*3;z.fillRect(px,py,d,d)}z.restore();
+  z.save();z.globalAlpha=a;z.fillStyle='#03050c';z.beginPath();z.arc(x,y,r*.06,0,TAU);z.fill();z.restore()}],
+[3.4748e6,'The Moon','3,475 kilometers across. About a quarter of Earth.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;E.glow(z,x,y,r*1.1,'rgba(220,220,230,.2)');disc(IMG.moon,x,y,r);z.restore();if(r>150&&r<600){const w=Math.min(540,W-(x+r+60)-50);if(w>200)plate(IMG.pico,x+r+60,y,w,a*clamp((r-150)/100,0,1),'Pico, a Moon mountain Nasmyth built in plaster, 1874')}}],
+[1.2742e7,'Earth','12,742 kilometers across. Every person who has ever lived, lived on this.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;E.glow(z,x,y,r*1.15,'rgba(99,195,196,.3)');disc(IMG.earth,x,y,r);z.restore();if(r>150&&r<600){const w=Math.min(540,x-r-110);if(w>200)plate(IMG.kearth,x-r-60-w,y,w,a*clamp((r-150)/100,0,1),'How Kircher imagined its insides, 1665')}}],
+[7.688e8,'Earth and Moon','384,400 kilometers apart. Every other planet in the solar system would fit in the gap.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.strokeStyle=rgba(SOFT,.4);z.setLineDash([10,12]);z.lineWidth=2;z.beginPath();z.arc(x,y,r,0,TAU);z.stroke();z.setLineDash([]);
+  const er=Math.max(5,r*1.2742e7/7.688e8),mr=Math.max(4,r*3.4748e6/7.688e8),an=t*.1-0.6;disc(IMG.earth,x,y,er);const mx=x+Math.cos(an)*r,my=y+Math.sin(an)*r;disc(IMG.moon,mx,my,mr);lab('Moon',mx,my-mr-18,1,24);lab('Earth',x,y+er+34,1,24);z.restore()}],
+[2.992e11,'Earth\'s orbit','150 million kilometers from the Sun. Sunlight takes about 8 minutes 20 seconds to get here.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';E.glow(z,x,y,Math.max(30,r*.06),'rgba(255,210,120,.95)');z.restore();
+  z.save();z.globalAlpha=a;[[.387,'Mercury'],[.723,'Venus'],[1,'Earth']].forEach(([k,n])=>{z.strokeStyle=rgba(SOFT,n==='Earth'?.6:.28);z.lineWidth=2;z.beginPath();z.arc(x,y,r*k,0,TAU);z.stroke();const an=t*.3/Math.pow(k,1.5)+k*4,px=x+Math.cos(an)*r*k,py=y+Math.sin(an)*r*k;E.planet(z,n,px,py,n==='Earth'?10:8);lab(n,px,py-22,.9,22)});
+  const an=t*.3+4,ex=x+Math.cos(an)*r,ey=y+Math.sin(an)*r;E.hereArrow(z,ex,ey-16,'YOU',1,30);z.restore()}],
+[9.0e12,'The planets','Neptune orbits about 4.5 billion kilometers out. Its light takes over four hours to reach us.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const AU=1/30.07;E.glow(z,x,y,14,'rgba(255,210,120,.95)');
+  [[.39,'Mercury'],[.72,'Venus'],[1,'Earth'],[1.52,'Mars'],[5.2,'Jupiter'],[9.58,'Saturn'],[19.2,'Uranus'],[30.07,'Neptune']].forEach(([d,n],i)=>{const k=d*AU;z.strokeStyle=rgba(SOFT,.25);z.lineWidth=2;z.beginPath();z.arc(x,y,r*k,0,TAU);z.stroke();
+    const an=t*.25/Math.pow(d,1.5)+i*1.3,px=x+Math.cos(an)*r*k,py=y+Math.sin(an)*r*k;E.planet(z,n,px,py,i>3?11:5);if(i>3)lab(n,px,py-24,.9,22)});z.restore()}],
+[8.03e16,'Nearest star','Proxima Centauri, 4.24 light-years away. Voyager 1 would need about 75,000 years to get there.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;E.glow(z,x,y,20,'rgba(255,210,120,.95)');lab('Sun',x,y+46,1,22);z.strokeStyle=rgba(SOFT,.35);z.setLineDash([10,12]);z.lineWidth=2;z.beginPath();z.arc(x,y,r,0,TAU);z.stroke();z.setLineDash([]);
+  const px=x+r*Math.cos(-.5),py=y+r*Math.sin(-.5);E.glow(z,px,py,22,'rgba(255,150,120,.95)');lab('Proxima Centauri',px,py-30,1,24);lab('4.24 light-years',(x+px)/2,(y+py)/2-14,.8,22,SOFT);z.restore()}],
+[9.46e20,'Milky Way','100,000 light-years across, 100 to 400 billion stars. We\'re about 26,000 light-years from the center.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';const rot=t*.02;
+  for(const [tt,an,s,col] of GAL){const aa=an+rot,px=x+Math.cos(aa)*tt*r,py=y+Math.sin(aa)*tt*r*.62;z.fillStyle=rgba(col,.35+.4*s);const d=1+s*2.2;z.fillRect(px,py,d,d)}E.glow(z,x,y,r*.22,'rgba(255,220,160,.45)');z.restore();
+  const aa=GAL[3][1]+rot,ux=x+Math.cos(.55*TAU/4*0+2.2+rot)*r*.52,uy=y+Math.sin(2.2+rot)*r*.52*.62;z.save();z.globalAlpha=a;E.hereArrow(z,ux,uy-10,'YOU ARE HERE',1,30);z.restore()}],
+[9.5e22,'Local Group','The Milky Way, Andromeda 2.5 million light-years away, and dozens of smaller galaxies.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const g=(gx,gy,gr,tilt,n)=>{z.save();z.translate(gx,gy);z.rotate(tilt);z.globalCompositeOperation='lighter';E.glow(z,0,0,gr,'rgba(207,214,255,.35)');z.beginPath();z.ellipse(0,0,gr,gr*.35,0,0,TAU);z.strokeStyle='rgba(230,228,214,.5)';z.lineWidth=2;z.stroke();z.restore();lab(n,gx,gy+gr*.6+34,.95,22)};
+  const mx=x-r*.22,my=y+r*.08,ax=x+r*.22,ay=y-r*.08;g(mx,my,Math.max(34,r*.011),.4,'Milky Way');g(ax,ay,Math.max(52,r*.023),-.6,'Andromeda');
+  LG.forEach(([px,py,s])=>{E.glow(z,x+px*r*.6,y+py*r*.45,Math.max(8,s*r*.6),'rgba(207,214,255,.55)')});z.restore()}],
+[4.9e24,'Laniakea','Our supercluster: about 100,000 galaxies flowing toward a common center, 520 million light-years across.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';LAN.forEach(([px,py,s],i)=>{z.fillStyle=rgba(i%11===0?STACK[i%5]:CREAM,.3+.4*s);const d=1.5+s*2;z.fillRect(x+px*r,y+py*r,d,d)});z.restore();
+  z.save();z.globalAlpha=a;E.glow(z,x-r*.08,y+r*.1,10,'rgba(255,255,255,.9)');lab('us, somewhere in here',x-r*.08,y+r*.1+34,.9,22,SOFT);z.restore()}],
+[8.8e26,'Observable universe','93 billion light-years across, and you\'re at its center. So is everyone: it\'s the part whose light has had time to reach you.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.beginPath();z.arc(x,y,r,0,TAU);z.clip();z.globalCompositeOperation='lighter';
+  WEB.forEach(([px,py],i)=>{z.fillStyle=rgba(i%13===0?STACK[i%5]:SOFT,.45);z.fillRect(x+px*r,y+py*r,2.2,2.2)});z.restore();
+  z.save();z.globalAlpha=a;const g=z.createRadialGradient(x,y,r*.85,x,y,r*1.04);g.addColorStop(0,'rgba(217,56,149,0)');g.addColorStop(1,'rgba(217,56,149,.35)');z.fillStyle=g;z.beginPath();z.arc(x,y,r*1.04,0,TAU);z.fill();
+  E.hereArrow(z,x,y-8,'YOU ARE HERE',1,30);z.restore()}],
+[2e29,'Past the edge?','No data out here, only ideas. Some of them say keep going and you come back around to the Planck length.',(x,y,r,t,a)=>{if(!ok(IMG.flam))return;z.save();z.globalAlpha=a;const w=r*2,h=w*IMG.flam.naturalHeight/IMG.flam.naturalWidth;z.drawImage(IMG.flam,x-w/2,y-h/2,w,h);z.strokeStyle=CREAM;z.lineWidth=4;z.strokeRect(x-w/2,y-h/2,w,h);z.restore()}]];
+const PEAK=Math.log10(.34),zOf=i=>Math.log10(R[i][0])-PEAK,ZMIN=zOf(0)-.35,ZMAX=zOf(R.length-1)+.25;
+
+/* ---- view: Z = log10 of the metres across the screen ---- */
+const iOf=n=>R.findIndex(r=>r[1]===n),YOU=iOf('You');
+let Z=zOf(YOU),ZT=Z,flash=0,lastT=0;const FORM=R.map((r,i)=>i===YOU?1:0),SEEN=R.map((r,i)=>i===YOU);
+const LINE=['WHAT IF CONSCIOUSNESS CREATES REALITY,',"AND THAT'S WHY THE LADDER NEVER ENDS?"];let msgT=0,closed=false;
+const ECHO={'A single cell':['Virus','The virus built this shape too: an icosahedron.'],'Hurricane':['Sunflower','You\'ve seen this shape before: a sunflower.'],'Milky Way':['Hurricane','You\'ve seen this shape before: a hurricane.'],"Earth's orbit":['Atom','The old picture of the atom borrowed this one.'],'Observable universe':[(x,y,r,t,a)=>{const im=IMG.nerves;if(!ok(im))return;const sh=im.naturalHeight,sw=sh*632/795,h=r*1.9,w=h*sw/sh;z.save();z.globalAlpha=a*2;z.globalCompositeOperation='screen';z.drawImage(im,630,0,632,795,x-w/2,y-h/2,w,h);z.restore()},'You\'ve seen this shape before: your own nerves.']};let echoI=-1,echoT=-9;const span=()=>Math.pow(10,Z);
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+const nice=v=>v>=100?Math.round(v).toLocaleString('en-US'):v>=10?v.toFixed(1):v.toFixed(2);
+function friendly(m){if(m>=1e9*LY)return nice(m/LY/1e9)+' billion light-years';if(m>=1e6*LY)return nice(m/LY/1e6)+' million light-years';if(m>=.1*LY)return nice(m/LY)+' light-years';if(m>=1e9*1e3)return nice(m/1e12)+' billion km';if(m>=1e6*1e3)return nice(m/1e9)+' million km';if(m>=1e3)return nice(m/1e3)+' km';if(m>=1)return nice(m)+' m';if(m>=1e-3)return nice(m*1e3)+' mm';if(m>=1e-6)return nice(m*1e6)+' µm';if(m>=1e-9)return nice(m*1e9)+' nm';return '';}
+
+function mandala(t,p){if(p<=.02)return;z.save();z.globalCompositeOperation='lighter';z.translate(CX,CY);for(let j=0;j<5;j++){z.rotate(t*(.05+j*.02)*(j%2?-1:1));z.strokeStyle=rgba(STACK[j],.5*p);z.lineWidth=2.5;const k=3+j*2,R0=260+j*120;z.beginPath();for(let i=0;i<=360;i++){const th=i/360*TAU,rr=R0*(.55+.45*Math.cos(k*th+t*.4));z[i?'lineTo':'moveTo'](Math.cos(th)*rr,Math.sin(th)*rr)}z.stroke()}z.restore()}
+function strip(){const y=H-36,x0=150,x1=W-150,X=v=>x0+(v-ZMIN)/(ZMAX-ZMIN)*(x1-x0);z.save();z.strokeStyle=rgba(CREAM,.35);z.lineWidth=2;z.beginPath();z.moveTo(x0,y);z.lineTo(x1,y);for(let e=Math.ceil(ZMIN);e<=ZMAX;e++){const h=e%5===0?12:5;z.moveTo(X(e),y-h);z.lineTo(X(e),y+h)}z.stroke();
+  R.forEach((r,i)=>{z.fillStyle=FORM[i]>.95?STACK[i%5]:'rgba(167,172,204,.35)';z.beginPath();z.arc(X(zOf(i)),y,i===YOU?8:5,0,TAU);z.fill()});
+  const cx=X(Z);z.fillStyle=GOLD;z.beginPath();z.moveTo(cx,y-14);z.lineTo(cx-9,y-28);z.lineTo(cx+9,y-28);z.fill();
+  const n=Math.round(Z-zOf(YOU));z.font='600 22px Inter';z.fillStyle=CREAM;z.textAlign='left';z.fillText('×10 every step',x0,y-22);z.textAlign='right';z.fillText(n===0?'you are here':Math.abs(n)+(Math.abs(n)===1?' step ':' steps ')+(n<0?'smaller than':'bigger than')+' you',x1,y-22);z.restore()}
+function frame(t){const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;z.setTransform(cv.width/W,0,0,cv.height/H,0,0);z.fillStyle='#03050c';z.fillRect(0,0,W,H);
+  const big=clamp((Z-6)/4,0,1);
+  if(ok(IMG.sky)){z.globalAlpha=.1*(1-big*.6);const k=Math.max(W/IMG.sky.naturalWidth,H/IMG.sky.naturalHeight);z.drawImage(IMG.sky,(W-IMG.sky.naturalWidth*k)/2,(H-IMG.sky.naturalHeight*k)/2,IMG.sky.naturalWidth*k,IMG.sky.naturalHeight*k);z.globalAlpha=1}
+  E.stars(z,SF,W,H,t,.15+.85*big);mandala(t,clamp((zOf(YOU)-Z-1)/14,0,1));
+  let best=-1,bd=9;
+  R.forEach(([sz,,,draw],i)=>{const lf=Math.log10(sz)-Z,inA=clamp((lf+1.7)/.6,0,1),outA=1-clamp((lf+.25)/.3,0,1),a0=inA*outA;if(a0<=.01)return;const r=Math.pow(10,lf)*W/2;
+    if(a0>.6&&Math.abs(lf-PEAK)<.35){FORM[i]=Math.min(1,FORM[i]+dt/1.1);SEEN[i]=true}const f=FORM[i],a=a0*(.12+.88*ease(f));
+    if(f<1){z.save();z.globalAlpha=a0*(1-f)*.7;z.strokeStyle=STACK[i%5];z.lineWidth=2;z.setLineDash([4,14]);z.lineDashOffset=-t*40;z.beginPath();z.arc(CX,CY,Math.max(20,r*(.6+.4*f)),0,TAU);z.stroke();z.setLineDash([]);z.restore()}
+    if(f>0&&f<1){z.save();z.globalCompositeOperation='lighter';z.globalAlpha=a0*Math.sin(f*Math.PI)*.8;E.glow(z,CX,CY,Math.max(60,r)*(.5+f),rgba(STACK[(i+2)%5],.6));z.restore()}
+    draw(CX,CY,r,t,a);const d=Math.abs(lf-PEAK);if(d<bd){bd=d;best=i}});
+  /* echoes: the earlier shape ghosts over the new one */
+  if(best>=0&&bd<.3&&ECHO[R[best][1]]&&FORM[best]>.9){const e0=ECHO[R[best][1]][0],fnE=typeof e0==='function';if((fnE||SEEN[iOf(e0)])&&echoI!==best){echoI=best;echoT=t}}
+  if(echoI>=0){const u=t-echoT,ea=u<.3?u/.3:u<2.6?1:Math.max(0,1-(u-2.6)/.6);if(ea>0){const e0=ECHO[R[echoI][1]][0],gd=typeof e0==='function'?e0:R[iOf(e0)][3],r=Math.pow(10,Math.log10(R[echoI][0])-Z)*W/2;z.save();z.globalCompositeOperation='lighter';gd(CX,CY,r,t,ea*.35);z.restore();
+    z.save();z.globalAlpha=ea;z.font='700 30px Unbounded';z.textAlign='center';z.fillStyle=GOLD;z.shadowColor='#000';z.shadowBlur=12;z.fillText(ECHO[R[echoI][1]][1],W/2,H-190);z.restore()}}
+  /* scale bar */
+  {const m=span()/4,e=Math.floor(Math.log10(m)),v=Math.pow(10,e),px=v/span()*W;z.save();z.strokeStyle=rgba(CREAM,.8);z.lineWidth=3;z.beginPath();z.moveTo(60,H-118);z.lineTo(60+px,H-118);z.moveTo(60,H-128);z.lineTo(60,H-108);z.moveTo(60+px,H-128);z.lineTo(60+px,H-108);z.stroke();z.font='700 26px Inter';z.fillStyle=CREAM;z.textAlign='left';z.fillText('10'+sup(e)+' m'+(friendly(v)?'  ·  '+friendly(v):''),60,H-142);z.restore()}
+  /* title card for the closest rung */
+  const mu=t-msgT,ma=msgT>0?(mu<.4?mu/.4:mu<5?1:Math.max(0,1-(mu-5)/.8)):0;
+  if(best>=0&&ma<.5){const ca=clamp(1-(bd-.25)/.35,0,1)*(1-ma*2);if(ca>.01){z.save();z.globalAlpha=ca;z.textAlign='center';E.layered(z,R[best][1].toUpperCase(),W/2,118,64);z.font='600 30px Unbounded';z.fillStyle=CREAM;z.shadowColor='rgba(3,5,12,.95)';z.shadowBlur=14;
+    const words=R[best][2].split(' ');let line='',y=176;const L=[];for(const w of words){const tt=line?line+' '+w:w;if(z.measureText(tt).width>1500&&line){L.push(line);line=w}else line=tt}L.push(line);L.forEach((l,i)=>z.fillText(l,W/2,y+i*42));z.restore()}}
+  if(ma>0){z.save();z.globalAlpha=ma*.55;z.fillStyle='#03050c';z.fillRect(0,0,W,H);z.restore();z.save();z.globalAlpha=ma;LINE.forEach((l,i)=>E.layered(z,l,W/2,H*.4+i*86,58));z.restore()}
+  if(!closed&&best===YOU&&bd<.3&&SEEN[0]&&SEEN[R.length-1]&&ma===0){closed=true;msgT=t}
+  strip();
+  if(flash>0){z.fillStyle='rgba(255,255,255,'+flash+')';z.fillRect(0,0,W,H);flash=Math.max(0,flash-.04)}
+  return best}
+
+/* ---- controls ---- */
+const zr=$('zr'),ro=$('ro');zr.min=ZMIN.toFixed(2);zr.max=ZMAX.toFixed(2);
+const setT=v=>{ZT=clamp(v,ZMIN,ZMAX)};
+$('chips').innerHTML=R.map((r,i)=>'<button data-i="'+i+'">'+r[1]+'</button>').join('')+'<button id="loop">Loop around ↺</button>';
+const chips=[...document.querySelectorAll('#chips button[data-i]')];
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='loop'){loop();return}setT(zOf(+b.dataset.i))};
+function loop(){flash=1;SEEN[0]=SEEN[R.length-1]=true;const lo=ZT<(ZMIN+ZMAX)/2;Z=ZT=lo?ZMAX:ZMIN}
+$('dn').onclick=()=>setT(ZT-1);$('up').onclick=()=>setT(ZT+1);zr.oninput=()=>{ZT=+zr.value;Z=ZT};
+st.addEventListener('wheel',e=>{e.preventDefault();setT(ZT+e.deltaY*.004)},{passive:false});
+let drag=null;st.addEventListener('pointerdown',e=>{drag=e.clientY;st.setPointerCapture(e.pointerId)});st.addEventListener('pointermove',e=>{if(drag==null)return;setT(ZT+(e.clientY-drag)*.02);drag=e.clientY});
+['pointerup','pointercancel'].forEach(k=>st.addEventListener(k,()=>drag=null));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setT(ZT+.5)}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setT(ZT-.5)}});
+new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(st.clientWidth*d);cv.height=Math.round(st.clientHeight*d)}).observe(st);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let lastB=-2;
+function tick(now){const t=still?0:now/1000;Z+=(ZT-Z)*.12;const b=frame(t);if(document.activeElement!==zr)zr.value=Z.toFixed(2);
+  ro.textContent='Screen: 10'+sup(Math.round(Z))+' m';if(b!==lastB){chips.forEach((c,i)=>c.classList.toggle('on',i===b));lastB=b}requestAnimationFrame(tick)}
+window.__z=(v,tt=1)=>{Z=ZT=v;return frame(tt)};window.__st={FORM,SEEN,setMsg:v=>msgT=v};
+document.fonts.load('800 60px Unbounded').finally(()=>{msgT=performance.now()/1000+.05;requestAnimationFrame(tick)});
+}
+</script>
+</body></html>
