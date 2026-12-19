@@ -1,5 +1,5 @@
 // Scope & Sound, web taste. All eight bowls, the scope, the Beam and the touch strip.
-// Three Beam voices, the 808 kit in 4/4 and 7/4. Effects, the other voices, kits and counts are in the apps, not in this code.
+// Four Beam voices, the 808 kit in 4/4 and 7/4. Effects, the other voices, kits and counts are in the apps, not in this code.
 const K = window.ThereminKit;
 const BASE = 261.63, PARTIAL = 2.76, N = 8192;
 const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -540,7 +540,7 @@ $('inkBtn').addEventListener('click', () => { ink = ink === 'green' ? 'color' : 
 const lockedChip = name => `<button type="button" class="chip locked" data-more aria-label="${name}, in the app">${LOCK} ${name}</button>`;
 function wireMore(root) { root.querySelectorAll('[data-more]').forEach(x => x.addEventListener('click', more)); }
 
-// ---------- sounds: three open voices, the rest locked ----------
+// ---------- sounds: four open voices, the rest locked ----------
 const LOCKED_VOICES = ['Seven Suns', 'Moon Drone', 'Nebula Pad', 'Lizard Lead'];
 function renderSounds() {
   const el = $('voices');

@@ -1,14 +1,17 @@
-// Beam voices for the web taste of Scope & Sound: three voices and the camera light reader.
+// Beam voices for the web taste of Scope & Sound: four voices and the camera light reader.
 // The other voices, the effects and MIDI out live in the apps, not here.
 // Sets window.ThereminKit = { ThereminEngine, LightSensor, PRESETS, noteName, hz }.
 (function () {
   const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   // Each voice: two oscillators (w1, w2; the second sits iv2 cents above), a low-pass filter (cutoff, q),
   // glide time, vibrato depth (vib) and speed (rate). grow: vibrato swells in over that many seconds.
+  // att / rel: how gently the voice fades in and out (seconds, the time it takes to get most of the way there). lvl: loudness trim.
   const PRESETS = [
     { id: 'classic', name: 'Classic Theremin', w1: 'sine', w2: 'sine', iv2: 1200, mix2: 0.12, cutoff: 6000, q: 0.5, detune: 0, glide: 0.12, vib: 0.28, rate: 5.5 },
     { id: 'glass', name: 'Glass Bowl', w1: 'sine', w2: 'sine', iv2: 1757, mix2: 0.32, cutoff: 9000, q: 0.4, detune: 5, glide: 0.1, vib: 0.05, rate: 3.2 },
-    { id: 'saw', name: 'Singing Saw', w1: 'sine', w2: 'triangle', iv2: 1200, mix2: 0.06, cutoff: 4000, q: 0.5, detune: 0, glide: 0.18, vib: 0.55, rate: 5.8, grow: 1.6 }
+    { id: 'saw', name: 'Singing Saw', w1: 'sine', w2: 'triangle', iv2: 1200, mix2: 0.06, cutoff: 4000, q: 0.5, detune: 0, glide: 0.18, vib: 0.55, rate: 5.8, grow: 1.6 },
+    // Ocarina of Mine: a soft triangle wave, round like a flute. Slow fade in, a little vibrato that swells in, low-pass so nothing buzzes.
+    { id: 'ocarina', name: 'Ocarina of Mine', w1: 'triangle', w2: 'sine', iv2: 1200, mix2: 0.08, cutoff: 2200, q: 0.3, detune: 0, glide: 0.14, vib: 0.18, rate: 5, grow: 0.8, att: 0.22, rel: 0.35, lvl: 1.15 }
   ];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const noteName = m => NOTES[((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 1);
@@ -70,7 +73,9 @@
         this.filter.frequency.setTargetAtTime(V.cutoff, t, 0.05); this.filter.Q.setTargetAtTime(V.q, t, 0.05);
         this.lfo.frequency.setTargetAtTime(V.rate, t, 0.1);
         this.lfoGain.gain.setTargetAtTime(V.vib * 100 * (V.grow ? Math.min(1, (tn - (this.noteT || tn)) / 1000 / V.grow) : 1), t, 0.1);
-        this.gain.gain.setTargetAtTime(Math.pow(a, 1.4) * 0.09, t, 0.03);
+        // Fade in over att seconds and out over rel seconds (most voices: about a tenth of a second). setTargetAtTime's last number is a third of that time.
+        const fade = (a > 0 ? (V.att || 0.09) : (V.rel || 0.09)) / 3;
+        this.gain.gain.setTargetAtTime(Math.pow(a, 1.4) * 0.09 * (V.lvl || 1), t, fade);
       }
       return this.last;
     }
