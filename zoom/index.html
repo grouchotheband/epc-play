@@ -36,18 +36,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-o
 </style>
   <div class="bar"><button id="dn" aria-label="Zoom in, smaller">Smaller</button><input type="range" id="zr" min="-35.1" max="28.3" step="0.01" value="0.6" aria-label="Scale"><button id="up" aria-label="Zoom out, bigger">Bigger</button><output id="ro"></output></div>
   <div class="chips" id="chips"></div>
-  <p class="small">Sizes are real; positions are not. Every object is centered so you can compare them. Made in code over public domain art: Earth (NASA Blue Marble, Apollo 17, 1972), Moon (Gregory H. Revera, CC BY-SA 3.0), Ernst Haeckel's radiolarian (1904), Athanasius Kircher's Mundus Subterraneus (1665, Science History Institute), James Nasmyth's The Moon (1874), the Flammarion engraving (1888, colorized). Sunflower footage: Dustin Edward Howard. Drawn stand-ins below the cell will be swapped for archival plates.</p>
+  <p class="small">Sizes are real; positions are not. Every object is centered so you can compare them. Made in code over public domain art: Earth (NASA Blue Marble, Apollo 17, 1972), Moon (Gregory H. Revera, CC BY-SA 3.0), Ernst Haeckel's radiolarian (1904), Athanasius Kircher's Mundus Subterraneus (1665, Science History Institute), James Nasmyth's The Moon (1874), John Dalton's A New System of Chemical Philosophy (1808), Lord Rosse's Whirlpool sketch (1845), Isaac Roberts' Andromeda photograph (1888), the Flammarion engraving (1888, colorized). Sunflower footage: Dustin Edward Howard. Drawn stand-ins below the cell will be swapped for archival plates.</p>
 </div>
 <script src="../epc/epc-kit.js"></script>
 <script>
 {
 const E=window.EPC,{TAU,clamp,lerp,ease,STACK,CREAM}=E,SOFT='#cfd6ff',GOLD='#d0c709';
 const $=id=>document.getElementById(id),cv=$('cv'),st=$('st'),z=cv.getContext('2d'),W=1920,H=1080,CX=W/2,CY=H/2+105;
-const im=s=>{const i=new Image();i.src='art/'+s;return i},IMG={earth:im('earth.jpg'),moon:im('moon.jpg'),cell:im('haeckel-circogonia.jpg'),flam:im('flammarion-colorized-2.png'),sky:im('sky-still.jpg'),pico:im('nasmyth-pico-1874.jpg'),micro:im('kircher-microcosm-1665.jpg'),kearth:im('kircher-earth-waters-1665.jpg'),nerves:im('nervous-system-pair.jpg')};
+const im=s=>{const i=new Image();i.src='art/'+s;return i},IMG={earth:im('earth.jpg'),moon:im('moon.jpg'),cell:im('haeckel-circogonia.jpg'),flam:im('flammarion-colorized-2.png'),sky:im('sky-still.jpg'),pico:im('nasmyth-pico-1874.jpg'),micro:im('kircher-microcosm-1665.jpg'),kearth:im('kircher-earth-waters-1665.jpg'),nerves:im('nervous-system-pair.jpg'),dalton:im('dalton-simple-1808.jpg'),rosse:im('rosse-whirlpool-1845.jpg'),roberts:im('roberts-andromeda-1888.jpg')};
 const ok=i=>i.complete&&i.naturalWidth>0,LY=9.4607e15;const SUN=document.createElement('video');Object.assign(SUN,{src:'art/sunflower-graded.mp4',muted:true,loop:true,playsInline:true,preload:'auto'});SUN.setAttribute('playsinline','');SUN.setAttribute('muted','');addEventListener('pointerdown',()=>SUN.play().catch(()=>{}),{once:true});
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const SF=E.starfield(260);
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')'};
+function side(img,x,y,r,a,cap,left){if(r<150||r>600)return;const w=left?Math.min(540,x-r-110):Math.min(540,W-(x+r+60)-50);if(w>200)plate(img,left?x-r-60-w:x+r+60,y,w,a*clamp((r-150)/100,0,1),cap)}
 function lab(t,x,y,a,size=26,col=CREAM,al='center'){if(a<=.01)return;z.save();z.globalAlpha*=a;z.font='700 '+size+'px Inter,sans-serif';z.textAlign=al;z.fillStyle=col;z.shadowColor='#000';z.shadowBlur=8;z.fillText(t,x,y);z.restore()}
 function plate(img,x,y,w,a,cap){if(!ok(img)||a<=.01)return;const h=w*img.naturalHeight/img.naturalWidth;z.save();z.globalAlpha=a;z.fillStyle='#e6e4d6';z.fillRect(x-8,y-h/2-8,w+16,h+16);z.drawImage(img,x,y-h/2,w,h);z.restore();if(cap)lab(cap,x+w/2,y+h/2+40,a*.9,22,SOFT)}
 function disc(img,x,y,r){if(!ok(img))return;z.save();z.beginPath();z.arc(x,y,r,0,TAU);z.clip();const k=1.19;z.drawImage(img,x-r*k,y-r*k,r*2*k,r*2*k);z.restore()}
@@ -77,7 +78,7 @@ const R=[
   Q.forEach((p,k)=>{E.glow(z,p[0],p[1],r*.22,rgba(STACK[[0,2,3][k]],.9));lab(['up','up','down'][k],p[0],p[1]+r*.32,1,24)});z.restore()}],
 [1.06e-10,'Atom','Hydrogen, about 0.1 nanometers. If its nucleus were a pea, the atom would be half a kilometer wide. Almost all empty.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const g=z.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(15,166,164,.35)');g.addColorStop(1,'rgba(15,166,164,0)');z.fillStyle=g;z.beginPath();z.arc(x,y,r,0,TAU);z.fill();
   for(let k=0;k<3;k++){z.save();z.translate(x,y);z.rotate(k*TAU/6+t*.1);z.strokeStyle=rgba(STACK[k+1],.75);z.lineWidth=3;z.beginPath();z.ellipse(0,0,r*.92,r*.32,0,0,TAU);z.stroke();const an=t*(1.4+k*.3);E.glow(z,Math.cos(an)*r*.92,Math.sin(an)*r*.32,16,'rgba(255,255,255,.95)');z.restore()}
-  E.glow(z,x,y,10,'rgba(255,240,200,1)');lab('← nucleus: too small to see at this scale',x+26,y+8,.9,22,SOFT,'left');z.restore()}],
+  E.glow(z,x,y,10,'rgba(255,240,200,1)');lab('← nucleus: too small to see at this scale',x+26,y+8,.9,22,SOFT,'left');z.restore();side(IMG.dalton,x,y,r,a,'Dalton\'s atoms, the first chart of them, 1808',true)}],
 [2.5e-9,'DNA','The double helix, about 2.5 nanometers wide. Unwound, the DNA in one of your cells would be about 2 meters long.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const L=r*3.4;z.lineWidth=5;
   for(let i=0;i<=60;i++){const f=i/60,px=x-L/2+f*L,ph=f*TAU*3+t,y1=y+Math.sin(ph)*r,y2=y+Math.sin(ph+Math.PI)*r;if(i%2===0){z.strokeStyle=rgba(STACK[i/2%5],.7);z.beginPath();z.moveTo(px,y1);z.lineTo(px,y2);z.stroke()}}
   [0,Math.PI].forEach((o,k)=>{z.strokeStyle=k?CREAM:SOFT;z.lineWidth=8;z.beginPath();for(let i=0;i<=200;i++){const f=i/200,px=x-L/2+f*L,ph=f*TAU*3+t+o;z[i?'lineTo':'moveTo'](px,y+Math.sin(ph)*r)}z.stroke()});z.restore()}],
@@ -113,10 +114,10 @@ const R=[
   const px=x+r*Math.cos(-.5),py=y+r*Math.sin(-.5);E.glow(z,px,py,22,'rgba(255,150,120,.95)');lab('Proxima Centauri',px,py-30,1,24);lab('4.24 light-years',(x+px)/2,(y+py)/2-14,.8,22,SOFT);z.restore()}],
 [9.46e20,'Milky Way','100,000 light-years across, 100 to 400 billion stars. We\'re about 26,000 light-years from the center.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';const rot=t*.02;
   for(const [tt,an,s,col] of GAL){const aa=an+rot,px=x+Math.cos(aa)*tt*r,py=y+Math.sin(aa)*tt*r*.62;z.fillStyle=rgba(col,.35+.4*s);const d=1+s*2.2;z.fillRect(px,py,d,d)}E.glow(z,x,y,r*.22,'rgba(255,220,160,.45)');z.restore();
-  const aa=GAL[3][1]+rot,ux=x+Math.cos(.55*TAU/4*0+2.2+rot)*r*.52,uy=y+Math.sin(2.2+rot)*r*.52*.62;z.save();z.globalAlpha=a;E.hereArrow(z,ux,uy-10,'YOU ARE HERE',1,30);z.restore()}],
+  const aa=GAL[3][1]+rot,ux=x+Math.cos(.55*TAU/4*0+2.2+rot)*r*.52,uy=y+Math.sin(2.2+rot)*r*.52*.62;z.save();z.globalAlpha=a;E.hereArrow(z,ux,uy-10,'YOU ARE HERE',1,30);z.restore();side(IMG.rosse,x,y,r,a,'The Whirlpool, drawn by eye by Lord Rosse, 1845')}],
 [9.5e22,'Local Group','The Milky Way, Andromeda 2.5 million light-years away, and dozens of smaller galaxies.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;const g=(gx,gy,gr,tilt,n)=>{z.save();z.translate(gx,gy);z.rotate(tilt);z.globalCompositeOperation='lighter';E.glow(z,0,0,gr,'rgba(207,214,255,.35)');z.beginPath();z.ellipse(0,0,gr,gr*.35,0,0,TAU);z.strokeStyle='rgba(230,228,214,.5)';z.lineWidth=2;z.stroke();z.restore();lab(n,gx,gy+gr*.6+34,.95,22)};
   const mx=x-r*.22,my=y+r*.08,ax=x+r*.22,ay=y-r*.08;g(mx,my,Math.max(34,r*.011),.4,'Milky Way');g(ax,ay,Math.max(52,r*.023),-.6,'Andromeda');
-  LG.forEach(([px,py,s])=>{E.glow(z,x+px*r*.6,y+py*r*.45,Math.max(8,s*r*.6),'rgba(207,214,255,.55)')});z.restore()}],
+  LG.forEach(([px,py,s])=>{E.glow(z,x+px*r*.6,y+py*r*.45,Math.max(8,s*r*.6),'rgba(207,214,255,.55)')});z.restore();side(IMG.roberts,x,y,r,a,'Andromeda, photographed by Isaac Roberts, 1888')}],
 [4.9e24,'Laniakea','Our supercluster: about 100,000 galaxies flowing toward a common center, 520 million light-years across.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.globalCompositeOperation='lighter';LAN.forEach(([px,py,s],i)=>{z.fillStyle=rgba(i%11===0?STACK[i%5]:CREAM,.3+.4*s);const d=1.5+s*2;z.fillRect(x+px*r,y+py*r,d,d)});z.restore();
   z.save();z.globalAlpha=a;E.glow(z,x-r*.08,y+r*.1,10,'rgba(255,255,255,.9)');lab('us, somewhere in here',x-r*.08,y+r*.1+34,.9,22,SOFT);z.restore()}],
 [8.8e26,'Observable universe','93 billion light-years across, and you\'re at its center. So is everyone: it\'s the part whose light has had time to reach you.',(x,y,r,t,a)=>{z.save();z.globalAlpha=a;z.beginPath();z.arc(x,y,r,0,TAU);z.clip();z.globalCompositeOperation='lighter';
