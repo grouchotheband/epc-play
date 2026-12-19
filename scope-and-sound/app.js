@@ -13,12 +13,19 @@ const BOWLS = [
   { name: '7th',    ratio: 15 / 8, semis: 11, q: 8, color: '#C77DFF', free: true },
   { name: 'Octave', ratio: 2,      semis: 12, q: 1, color: '#FFA29C', free: true }
 ];
+// Two keys, same white keys: C major is home on C, A minor is home on A.
+// Each row is [ratio, semis, q] for the eight bowls, in pure (just) tuning so the scope holds still.
+const SCALES = {
+  major: { key: 0, label: 'C MAJOR', steps: [[1, 0, 1], [9 / 8, 2, 8], [5 / 4, 4, 4], [4 / 3, 5, 3], [3 / 2, 7, 2], [5 / 3, 9, 3], [15 / 8, 11, 8], [2, 12, 1]] },
+  minor: { key: 9, label: 'A MINOR', steps: [[1, 0, 1], [9 / 8, 2, 8], [6 / 5, 3, 5], [4 / 3, 5, 3], [3 / 2, 7, 2], [8 / 5, 8, 5], [9 / 5, 10, 5], [2, 12, 1]] }
+};
+function applyScale(s) { SCALES[s].steps.forEach(([ratio, semis, q], i) => Object.assign(BOWLS[i], { ratio, semis, q })); }
 const ROLL = 0.2, IDLE = 'rgba(141,255,176,0.45)';
 const TH = { name: 'Theremin', color: '#A6FF47', buf: null, tap: null, lastOn: -9 };
 const $ = id => document.getElementById(id);
 const canvas = $('screen'), g = canvas.getContext('2d');
 const check = new Float32Array(N);
-let view = 'time', mode = 'strike', ring = 45, key = 0, ink = 'green', voice = 'classic';
+let view = 'time', mode = 'strike', ring = 45, scale = 'major', key = 0, ink = 'green', voice = 'classic';
 const unlocked = true;   // every bowl is open on the web
 const EMBED = /[?&]embed=1/.test(location.search);   // embed view: no camera, touch strip only
 let px = 1, ctx, master, ref, refTap, refBuf, engine, thTap;
@@ -398,13 +405,14 @@ document.addEventListener('touchend', () => setTimeout(() => { if (pending && ct
 // ---------- controls ----------
 const SKEY = 'sb_web_settings';
 function save() {
-  try { localStorage.setItem(SKEY, JSON.stringify({ key, span, ring, view, snapAmt, gateOn, ink, voice, meter: Beat.S.meter, bpm: Beat.S.bpm })); } catch (e) {}
+  try { localStorage.setItem(SKEY, JSON.stringify({ scale, key, span, ring, view, snapAmt, gateOn, ink, voice, meter: Beat.S.meter, bpm: Beat.S.bpm })); } catch (e) {}
 }
 function load() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
   if (!o) return;
-  if (o.key >= 0 && o.key < 12) key = o.key | 0;
+  if (SCALES[o.scale]) scale = o.scale; else if (o.key === 9) scale = 'minor';   // old saves kept a half-step key; only A carries over as A minor
+  key = SCALES[scale].key; applyScale(scale);
   if (RANGES[o.span]) span = Math.max(MIN_SPAN, o.span);
   if ([15, 30, 45, 60].includes(o.ring)) ring = o.ring;
   if (o.view === 'xy' || o.view === 'time') view = o.view;
@@ -425,8 +433,8 @@ function refresh() {
     if (mode === 'hum') b.el.setAttribute('aria-pressed', !!b.hum); else b.el.removeAttribute('aria-pressed');
   }
   $('ringBtn').textContent = `Ring ${ring}s`; $('ringBtn').disabled = mode === 'hum'; $('ringBtn').style.opacity = mode === 'hum' ? .5 : 1;
-  $('keyOut').textContent = NAMES[key];
-  $('osdMode').textContent = (view === 'xy' ? 'X-Y' : 'TIME') + '  KEY ' + NAMES[key];
+  document.querySelectorAll('[data-scale]').forEach(x => x.setAttribute('aria-pressed', x.dataset.scale === scale));
+  $('osdMode').textContent = (view === 'xy' ? 'X-Y' : 'TIME') + '  ' + SCALES[scale].label;
   $('inkBtn').textContent = ink === 'green' ? 'GREEN' : 'COLOR';
   $('inkBtn').setAttribute('aria-label', 'Scope ink, ' + (ink === 'green' ? 'green with a melting trail' : 'a color for each bowl'));
   save();
@@ -443,8 +451,9 @@ $('hush').addEventListener('click', () => {
   refresh();
 });
 $('ringBtn').addEventListener('click', () => { const o = [15, 30, 45, 60]; ring = o[(o.indexOf(ring) + 1) % o.length]; refresh(); });
-function changeKey(step) {
-  key = (key + step + 12) % 12;
+function setScale(s) {
+  if (!SCALES[s] || s === scale) return;
+  scale = s; key = SCALES[s].key; applyScale(s);
   if (ctx) {
     const now = ctx.currentTime;
     for (const b of BOWLS) { b.osc.frequency.setTargetAtTime(rootHz() * b.ratio, now, 0.03); b.part.frequency.setTargetAtTime(rootHz() * b.ratio * PARTIAL, now, 0.03); }
@@ -482,8 +491,7 @@ function setSpan(n) {
 }
 $('rngDown').addEventListener('click', () => setSpan(span - 1));
 $('rngUp').addEventListener('click', () => setSpan(span + 1));
-$('keyDown').addEventListener('click', () => changeKey(-1));
-$('keyUp').addEventListener('click', () => changeKey(1));
+document.querySelectorAll('[data-scale]').forEach(x => x.addEventListener('click', () => setScale(x.dataset.scale)));
 
 // strip tick marks follow the visible bowls
 const noteOct = n => NAMES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
@@ -595,4 +603,4 @@ $('snapAmt').value = Math.round(snapAmt * 100); renderGate();
 if (EMBED) { document.body.classList.add('embed'); $('beam').hidden = true; beamMsg = 'Touch the strip to play'; }
 fit(); refresh(); layout(); buildTicks(); renderBeatBar();
 requestAnimationFrame(frame);
-window.__sb = { BOWLS, play, get ctx() { return ctx; }, get engine() { return engine; }, driveVoice, Beat, setTouch(on, p) { touching = on; touchPos = p; } };
+window.__sb = { BOWLS, play, setScale, get scale() { return scale; }, get ctx() { return ctx; }, get engine() { return engine; }, driveVoice, Beat, setTouch(on, p) { touching = on; touchPos = p; } };

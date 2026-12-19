@@ -14,9 +14,7 @@ h1{font-size:24px}h2{font-size:24px}
 .pk,.pv{display:flex;align-items:center;height:32px;border-radius:8px;background:#171916;box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
 .pk button,.pv button{position:relative;height:32px;border:0;background:transparent;color:#d9ddd2;font-family:'VT323',ui-monospace,monospace;font-size:18px;padding:0}
 .pk button::after,.pv button::after{content:"";position:absolute;inset:-6px -2px}
-.pk button{width:36px;font-size:22px}
-.pk span{min-width:54px;text-align:center;font-family:'VT323',ui-monospace,monospace;font-size:17px;letter-spacing:.06em;color:#9aa093}
-.pk b{font-weight:400;font-size:20px;color:#8dffb0;text-shadow:0 0 6px rgba(141,255,176,.6)}
+.pv.pk button{width:auto;padding:0 6px;font-size:16px;letter-spacing:.02em;white-space:nowrap}   /* two keys fit where the old arrows sat, even on a 375px phone */
 .pv button{width:56px;border-radius:6px;letter-spacing:.06em;color:#9aa093}
 .pv button[aria-pressed=true]{color:#8dffb0;text-shadow:0 0 6px rgba(141,255,176,.7);background:#0d140f}
 .plate .model{margin-left:auto;font-weight:500;color:#7c8176}
@@ -198,6 +196,7 @@ h1{font-size:24px}h2{font-size:24px}
 .mline{margin:0;font-size:15px;line-height:1.35;color:var(--cream)}
 .mline b{font-family:'Tilt Warp',system-ui,sans-serif;font-weight:400;letter-spacing:.02em}
 a.cta{text-decoration:none}
+a.mail{align-self:center;color:var(--cream);font-size:15px;text-decoration:underline;text-underline-offset:3px;word-break:break-all}
 .cta.alt{background:transparent;color:var(--cream);border:1px solid var(--cream)}
 a.link{display:flex;align-items:center;justify-content:center;color:var(--cream)}
 body.embed #app{max-width:none}
