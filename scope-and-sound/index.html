@@ -16,7 +16,7 @@
     <button type="button" id="hdrBtn" class="pill">Sounds</button>
   </header>
   <div id="beatBar"></div>
-  <p id="howto">Press play for a beat. Tap the bowls. Slide the rainbow strip to play a voice. On the full page, tap the hand, allow the camera and move your hand over it.</p>
+  <p id="howto">Press play for a beat. Tap the bowls. Pick a sound, then slide the rainbow strip to play it. On the full page, tap the hand, allow the camera and move your hand over it. <span class="lap">On a laptop, keys 1 to 8 play the bowls and Esc hushes them. With the camera on, hold Space to play.</span></p>
 
   <section class="bezel" aria-label="Scope">
     <div class="tube">
@@ -38,6 +38,12 @@
   </section>
 
   <section id="mat" aria-label="Bowls"></section>
+
+  <div class="snds" role="group" aria-label="Sound for the strip and the Beam">
+    <button type="button" id="sndPrev" class="arr" aria-label="Previous sound">‹</button>
+    <div id="sndRow"></div>
+    <button type="button" id="sndNext" class="arr" aria-label="Next sound">›</button>
+  </div>
 
   <section class="card" id="beamCard">
     <button type="button" id="beam" aria-pressed="false" aria-label="Beam, play with a hand over the camera"><img src="art/hand-shadow.png" alt=""></button>

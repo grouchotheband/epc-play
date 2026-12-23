@@ -6,13 +6,21 @@
   // Each voice: two oscillators (w1, w2; the second sits iv2 cents above), a low-pass filter (cutoff, q),
   // glide time, vibrato depth (vib) and speed (rate). grow: vibrato swells in over that many seconds.
   // att / rel: how gently the voice fades in and out (seconds, the time it takes to get most of the way there). lvl: loudness trim.
+  // air: how much of the voice goes into the soft room around it (0 = none). Only the voices below that set it have one.
   const PRESETS = [
+    // Feather: thin and high, a soft octave floating on top.
+    { id: 'feather', name: 'Feather', w1: 'sine', w2: 'sine', iv2: 1200, mix2: 0.5, cutoff: 3200, q: 0.3, detune: 4, glide: 0.16, vib: 0.08, rate: 4.2, grow: 1.2, att: 0.28, rel: 0.5, lvl: 0.95, air: 0.65 },
+    // Cloud: two pure tones a hair apart, drifting against each other. Slow in, slow out, nothing bright.
+    { id: 'cloud', name: 'Cloud', w1: 'sine', w2: 'sine', iv2: 0, mix2: 0.28, cutoff: 1800, q: 0.3, detune: 5, glide: 0.2, vib: 0.05, rate: 3.6, grow: 1.5, att: 0.4, rel: 0.6, lvl: 0.75, air: 0.55 },
+    // Halo: a round tone with a quiet fifth above the octave, like light coming off a bowl.
+    { id: 'halo', name: 'Halo', w1: 'triangle', w2: 'sine', iv2: 1902, mix2: 0.22, cutoff: 1500, q: 0.3, detune: 3, glide: 0.22, vib: 0.06, rate: 3.2, grow: 1.5, att: 0.5, rel: 0.7, lvl: 0.8, air: 0.6 },
     { id: 'classic', name: 'Classic Theremin', w1: 'sine', w2: 'sine', iv2: 1200, mix2: 0.12, cutoff: 6000, q: 0.5, detune: 0, glide: 0.12, vib: 0.28, rate: 5.5 },
     { id: 'glass', name: 'Glass Bowl', w1: 'sine', w2: 'sine', iv2: 1757, mix2: 0.32, cutoff: 9000, q: 0.4, detune: 5, glide: 0.1, vib: 0.05, rate: 3.2 },
     { id: 'saw', name: 'Singing Saw', w1: 'sine', w2: 'triangle', iv2: 1200, mix2: 0.06, cutoff: 4000, q: 0.5, detune: 0, glide: 0.18, vib: 0.55, rate: 5.8, grow: 1.6 },
     // Ocarina of Mine: a soft triangle wave, round like a flute. Slow fade in, a little vibrato that swells in, low-pass so nothing buzzes.
     { id: 'ocarina', name: 'Ocarina of Mine', w1: 'triangle', w2: 'sine', iv2: 1200, mix2: 0.08, cutoff: 2200, q: 0.3, detune: 0, glide: 0.14, vib: 0.18, rate: 5, grow: 0.8, att: 0.22, rel: 0.35, lvl: 1.15 }
   ];
+  const DEFAULT = 'feather';
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const noteName = m => NOTES[((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 1);
   const clamp = v => Math.max(0, Math.min(1, v));
@@ -21,7 +29,7 @@
     // opts: low/high (MIDI note numbers for the ends of the range), volume (0-1), ctx (shared AudioContext)
     constructor(opts) {
       opts = opts || {};
-      this.o = Object.assign({ preset: 'classic', low: 48, high: 84, volume: 0.8 }, opts);
+      this.o = Object.assign({ preset: 'feather', low: 48, high: 84, volume: 0.8 }, opts);
       this.ctx = opts.ctx || null; this.oscs = null; this.smP = null;
       this.last = { play: this.o.low, amp: 0, pos: 0, name: noteName(this.o.low), freq: hz(this.o.low) };
     }
@@ -45,6 +53,12 @@
       const V = this.P;
       this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = V.cutoff; this.filter.Q.value = V.q;
       this.filter.connect(this.gain); this.gain.connect(this.master);
+      // The room: about two seconds of soft, dark echo, made here instead of loaded from a file.
+      const sr = c.sampleRate, len = Math.round(sr * 2.2), ir = c.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { const u = i / len, k = 0.35 - 0.27 * u; lp += ((Math.random() * 2 - 1) - lp) * k; d[i] = lp * Math.pow(1 - u, 3.2) * Math.min(1, i / (sr * 0.03)); } }
+      this.room = c.createConvolver(); this.room.buffer = ir;
+      this.air = c.createGain(); this.air.gain.value = V.air || 0;
+      this.gain.connect(this.air); this.air.connect(this.room); this.room.connect(this.master);
       this.lfo = c.createOscillator(); this.lfo.frequency.value = V.rate;
       this.lfoGain = c.createGain(); this.lfoGain.gain.value = V.vib * 100;  // vibrato depth in cents
       this.lfo.connect(this.lfoGain);
@@ -72,6 +86,7 @@
         this.oscs.forEach((o, i) => { const ty = i ? V.w2 : V.w1; if (o.type !== ty) o.type = ty; o.frequency.setTargetAtTime(hz(play), t, Math.max(V.glide, 0.06)); o.detune.setTargetAtTime(i ? V.iv2 + V.detune : 0, t, 0.05); this.oscG[i].gain.setTargetAtTime(i ? V.mix2 : 1 - V.mix2 * 0.5, t, 0.05); });
         this.filter.frequency.setTargetAtTime(V.cutoff, t, 0.05); this.filter.Q.setTargetAtTime(V.q, t, 0.05);
         this.lfo.frequency.setTargetAtTime(V.rate, t, 0.1);
+        this.air.gain.setTargetAtTime(V.air || 0, t, 0.05);
         this.lfoGain.gain.setTargetAtTime(V.vib * 100 * (V.grow ? Math.min(1, (tn - (this.noteT || tn)) / 1000 / V.grow) : 1), t, 0.1);
         // Fade in over att seconds and out over rel seconds (most voices: about a tenth of a second). setTargetAtTime's last number is a third of that time.
         const fade = (a > 0 ? (V.att || 0.09) : (V.rel || 0.09)) / 3;
@@ -111,5 +126,5 @@
     }
   }
 
-  window.ThereminKit = { ThereminEngine, LightSensor, PRESETS, noteName, hz };
+  window.ThereminKit = { ThereminEngine, LightSensor, PRESETS, DEFAULT, noteName, hz };
 })();

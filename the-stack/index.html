@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Stack · Exiting Plato's Cave</title>
-<meta name="claude:search" content="An interactive money visualizer: stack any amount in real dollar bills and watch it rise past buildings, jets, the Space Station and the Moon. Pick a fixable problem or an everyday cost, set it beside one person's fortune, and run an interest slider that makes a pixel Hydra regrow what you cut off. Has a 65-second film tab and buttons to render tall or wide video.">
+<meta name="claude:search" content="An interactive money visualizer: stack any amount in real dollar bills and watch it rise past buildings, jets, the Space Station and the Moon. Pick a fixable problem or an everyday cost, set it beside one person's fortune, and run an interest slider that makes a pixel Hydra regrow what you cut off. Opens with a 65-second film that plays above the controls and hands over to your own stack.">
 <meta name="description" content="Stack any amount in real bills and see how tall it gets. Put a fixable problem next to one person's fortune.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Jost:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* THE STACK, interactive. Watch = the 65-second film as it is (film.html). Play = the sandbox below.
+/* THE STACK, interactive. The 65-second film (film.html) plays in the stage first; touch any control and the stage is yours.
    Drawn in code. Shared pieces come from ../epc/epc-kit.js (stars, merkaba). */
 @font-face{font-family:"Unbounded";src:url(../epc/unbounded.woff2) format("woff2");font-weight:200 900}
 :root{color-scheme:dark;--bg:#03050c;--panel:#0b1022;--ink:#e6e4d6;--mut:#a7accc;--line:#1d2441;--gold:#d0c709;--teal:#0fa6a4;--pink:#d93895}
@@ -19,20 +19,23 @@ a{color:var(--ink)}
 .back{font:500 15px Jost,system-ui,sans-serif;color:var(--mut);text-decoration:none}
 .back:hover{color:var(--ink)}
 .shot{margin:10px 0 0;font-size:.95rem;color:var(--gold)}
-.logo{display:block;width:min(200px,50vw);height:auto;margin:10px 0 6px}
+.logo{display:block;width:min(170px,40vw);height:auto;margin:0 0 8px}
 h1{font:800 clamp(28px,5vw,44px)/1.1 Unbounded,sans-serif;margin:0 0 8px}
 p{margin:0 0 8px;color:var(--mut);max-width:66ch}
-.tabs{display:flex;gap:8px;margin-top:14px}
+.big{font-size:clamp(18px,2.2vw,22px);line-height:1.4;color:var(--ink)}
+.how{margin:0;padding-left:1.3em;font-size:15px;color:var(--mut)}.how li{margin-bottom:6px}.how b{color:var(--ink);font-weight:600}
 button,.chip{font:500 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
 button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.film{display:block;width:100%;height:calc(min(78vh,820px) + 430px);border:0;border-radius:14px;background:var(--bg)}
+.top{display:flex;gap:24px;align-items:flex-end}.top>div{flex:1}.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#03050c}
+.deck{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}.main{background:var(--gold);color:#03050c;border-color:var(--gold);font-weight:700}
+.box h2.yours{font:800 20px/1.2 Unbounded,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
+@media (max-width:640px){.top{display:block}}
 .layout{display:grid;gap:18px;grid-template-columns:1fr}
-@media (min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.layout.wide{grid-template-columns:1fr}}
+@media (min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
 .stage{position:relative;margin:0 auto;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .stage.tall{aspect-ratio:9/16;width:min(100%,calc(min(80vh,860px)*9/16))}
-.stage.wide{aspect-ratio:16/9;width:100%}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ro{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
 .ro p{margin:0 0 4px;color:var(--ink)}.ro p.dim{color:var(--mut)}
@@ -51,36 +54,43 @@ label.check input{width:22px;height:22px;accent-color:var(--gold)}
 details{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{cursor:pointer;font:500 16px Jost,system-ui,sans-serif;min-height:32px}
 details li{color:var(--mut);font-size:14px;margin-bottom:6px}
-video{width:min(100%,360px);display:block;margin:10px auto 0;border-radius:10px}
 .small{font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <a class="back" href="../">&larr; All pieces</a>
+<header class="band"><div class="wrap top">
   <img class="logo" src="../epc/epc-logo.png" alt="Exiting Plato's Cave">
-  <h1>The Stack</h1>
-  <p>Any amount, stacked in real bills, from your feet to past the Moon. The height is true. The width is stretched so you can see it.</p>
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tabWatch" aria-selected="true" aria-controls="watch">Watch</button>
-    <button role="tab" id="tabPlay" aria-selected="false" aria-controls="play">Play</button>
+  <div>
+    <a class="back" href="../index.html">A series on perspective</a>
+    <h1>The Stack</h1>
+    <p class="big">This is true height, in $100 bills. It is time for a change.</p>
+    <p>Since humans are so good at using and seeing perspective, especially during emotionally charged conversations&hellip; sometimes&hellip; a picture says a thousand words.</p>
   </div>
 </div></header>
 
-<section class="band" id="watch" role="tabpanel" aria-labelledby="tabWatch" style="padding-top:0"><div class="wrap">
-  <iframe class="film" id="film" title="The Stack, 65-second film"></iframe>
-</div></section>
-
-<section class="band" id="play" role="tabpanel" aria-labelledby="tabPlay" style="padding-top:0" hidden><div class="wrap">
+<section class="band" style="padding-top:0"><div class="wrap">
  <div class="layout" id="layout">
   <div>
-    <div class="stage tall" id="st"><canvas id="cv"></canvas></div>
-    <div class="ro" id="ro" aria-live="polite"></div>
-    <p class="shot">Screenshot it and send it to whoever needs to see it.</p>
+    <div class="deck">
+      <button id="go" class="main">Stack your own</button>
+      <button id="fp" aria-pressed="false">Pause</button>
+      <button id="snd" aria-pressed="false">Sound on</button>
+    </div>
+    <div class="stage tall" id="st"><canvas id="cv"></canvas><iframe id="film" title="The Stack, a 65-second film" allow="autoplay" hidden></iframe></div>
+    <div class="ro" id="ro" aria-live="polite" hidden></div>
+    <p class="shot" id="shot" hidden>Screenshot it and send it to whoever needs to see it.</p>
   </div>
-  <div>
+  <div id="own">
+    <div class="box">
+      <h2 class="yours">Stack your own</h2>
+      <ol class="how">
+        <li><b>Pick something to stack,</b> or drag the slider to any amount from $100 to $10 trillion.</li>
+        <li><b>Look at how high it goes.</b> Your stack is on the left. One person's fortune is on the right.</li>
+        <li><b>Try to cut that fortune down.</b> Set the interest rate, press Start chopping and watch what grows back.</li>
+      </ol>
+    </div>
     <div class="box">
       <h2>Stack something</h2>
       <div class="chips" id="presets"></div>
@@ -106,24 +116,11 @@ video{width:min(100%,360px);display:block;margin:10px auto 0;border-radius:10px}
       <p class="small" id="hydNote" style="margin-top:8px"></p>
     </div>
 
-    <div class="box">
-      <h2>Video</h2>
-      <div class="row">
-        <span class="small" style="color:var(--mut)">Frame</span>
-        <span class="chips"><button class="chip" id="fTall" aria-pressed="true">Tall</button><button class="chip" id="fWide" aria-pressed="false">Wide</button></span>
-        <button id="replay">Play it through</button>
-      </div>
-      <div class="row">
-        <button id="rTall">Render tall 1080×1920</button>
-        <button id="rWide">Render wide 1920×1080</button>
-      </div>
-      <p class="small" id="rs" style="margin-top:8px">Renders the play-through with your settings at 30 fps, silent so music can go on in post. Best in Chrome on a computer.</p>
-      <video id="out" controls playsinline hidden></video>
-    </div>
   </div>
  </div>
 
  <details><summary>Sources</summary><ul>
+  <li><b>In the film:</b> $1 million is 1.09 m and $1 billion is 1.09 km of $100 bills. Housing First costs about $16,479 per person per year and returns about $18,247 in benefits (2022 study). A chronically homeless person costs taxpayers about $35,000 a year (National Alliance to End Homelessness, 2016). All 935 U.S. billionaires hold about $8.1 trillion; at 5% that earns about $405 billion a year, so $20 billion is about 18 days. At 5%, $890 billion earns $44.5 billion a year, about $1,410 every second.</li>
   <li><b>Bill thickness:</b> 0.0043 inches (0.109 mm), same for every bill. Bureau of Engraving and Printing currency facts. Height = number of bills × 0.109 mm.</li>
   <li><b>One person's fortune, $890 billion:</b> Elon Musk, Forbes real-time estimate as of Dec 1, 2026, as reported by Forbes Brasil ("Ranking de bilionários: as pessoas mais ricas do mundo em dezembro de 2026"). It moves daily.</li>
   <li><b>Homelessness, about $20 billion a year:</b> an informal estimate attributed to HUD's Mark Johnston in 2012 news reports (New York Times). HUD never published it, and Johnston later called it a quick estimate. It is still the most cited figure. Source on its origin: ABC10 Verify, "$20 billion not enough to eradicate homelessness."</li>
@@ -135,22 +132,37 @@ video{width:min(100%,360px);display:block;margin:10px auto 0;border-radius:10px}
   <li><b>Landmarks:</b> Burj Khalifa 828 m; jets cruise about 10.7 km; Space Station about 410 km; weather satellites 35,786 km; the Moon about 384,400 km away.</li>
   <li><b>The Hydra:</b> the interest rate is yours to pick. Each year the fortune earns its rate, then your stack is cut off it.</li>
  </ul></details>
- <p class="small" style="margin-top:14px">Made in code, no AI-generated frames. Earth: NASA Blue Marble, Apollo 17, 1972 (public domain). Moon and background art: EPC Asset Library.</p>
+ <p class="small" style="margin-top:14px">Made in code, no AI-generated frames. Earth: NASA Blue Marble, Apollo 17, 1972 (public domain). Moon and background art: EPC Asset Library. Music: "They've Always Been Here," Dustin Edward Howard.</p>
 </div></section>
 
 <script src="../epc/epc-kit.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
 <script>
 {
-/* ---------- tabs ---------- */
 const $=id=>document.getElementById(id);
-let tab='watch';
-function showTab(which){tab=which;$('watch').hidden=which!=='watch';$('play').hidden=which!=='play';
-  $('tabWatch').setAttribute('aria-selected',String(which==='watch'));$('tabPlay').setAttribute('aria-selected',String(which==='play'));
-  if(which==='watch'&&!$('film').src)$('film').src='film.html';
-  if(which==='play'){try{const w=$('film').contentWindow;w&&w.document.getElementById('play')&&w.document.getElementById('play').getAttribute('aria-pressed')==='true'&&w.document.getElementById('play').click();}catch(_){}}
-  history.replaceState(null,'',which==='play'?'#play':'#watch');}
-$('tabWatch').onclick=()=>showTab('watch');$('tabPlay').onclick=()=>showTab('play');
+
+/* ---------- the film plays first, then the stage is yours ----------
+   Browsers don't let a page make noise until someone clicks, so the film starts silent and Sound on brings in the music and the dings. */
+const film=$('film'),DING_VOL=.3,MUSIC_VOL=.55;
+const DINGS=[[.5,587.33],[5.4,587.33],[12,698.46],[18.4,880],[24.8,1046.5],[27.6,880],[34.7,1174.66],[40.2,1396.91],[45.4,1046.5],[51,1174.66],[54,1396.91],[56.6,1567.98],[59.4,1760],[62.5,2349.32]]; // seconds, pitch: D minor, the key of the track, climbing with the stack
+let filmOn=false,filmRun=false,filmT=0,sound=false,ac=null,song=null;
+const say=m=>{try{film.contentWindow.postMessage(m,'*');}catch(_){}};
+function ding(hz){if(!ac||!sound)return;const at=ac.currentTime;for(const[k,v]of[[1,.18],[2,.06]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz*k;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v*DING_VOL,at+.005);g.gain.exponentialRampToValueAtTime(.0001,at+1.4);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+1.5);}}
+let songLoading=null; // the whole song is fetched before it plays, so jumping to the film's place works on any server
+function loadSong(){return songLoading=songLoading||fetch('art/theyve-always-been-here.mp3').then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>{song=new Audio(URL.createObjectURL(b));song.volume=MUSIC_VOL;music();}).catch(()=>{songLoading=null;});}
+function music(){const on=sound&&filmOn&&filmRun;if(!song){if(on)loadSong();return;}
+ if(on){if(Math.abs(song.currentTime-filmT)>.3)song.currentTime=filmT;song.play().catch(()=>{});}else song.pause();}
+function deck(){$('go').textContent=filmOn?'Stack your own':'Play the film';$('go').classList.toggle('main',filmOn);$('fp').hidden=$('snd').hidden=!filmOn;$('fp').textContent=filmRun?'Pause':'Play';$('snd').textContent=sound?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',String(sound));$('ro').hidden=$('shot').hidden=filmOn;}
+function startFilm(){filmOn=true;filmRun=true;filmT=0;film.hidden=false;if(!film.src)film.src='film.html';else{say({do:'seek',t:0});say({do:'play'});}deck();music();}
+function endFilm(){if(!filmOn)return;filmOn=false;filmRun=false;say({do:'pause'});film.hidden=true;deck();music();LV.top=1;}
+addEventListener('message',e=>{if(e.source!==film.contentWindow)return;const d=e.data||{};
+ if(d.film==='ready'){if(filmOn&&filmRun)say({do:'play'});}
+ else if(d.film==='t'&&filmOn){const was=filmT;filmT=d.t;for(const[at,hz]of DINGS)if(was<at&&filmT>=at)ding(hz);if(song&&sound&&filmRun&&Math.abs(song.currentTime-filmT)>.35)music();}
+ else if(d.film==='end')endFilm();});
+$('go').onclick=()=>{if(filmOn){endFilm();if(innerWidth<900)$('own').scrollIntoView({behavior:'smooth'});}else startFilm();};
+$('fp').onclick=()=>{filmRun=!filmRun;say({do:filmRun?'play':'pause'});deck();music();};
+$('snd').onclick=()=>{sound=!sound;if(sound){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(_){ac=null;}}deck();music();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&song)song.pause();else music();});
+for(const ev of['click','input'])$('own').addEventListener(ev,e=>{if(e.target.closest('button,input,label'))endFilm();},true);
 
 /* ---------- numbers ---------- */
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,f)=>a+(b-a)*f,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -163,7 +175,7 @@ const PRESETS=[
  {id:'income',group:'For scale',chip:'Median household income',amt:87460,head:'$87,460',sub:'Median U.S. household income, 2025',short:'median income'},
  {id:'ad',group:'For scale',chip:'One Super Bowl ad',amt:8e6,head:'$8 MILLION',sub:'One 30-second Super Bowl ad, 2026',short:'one Super Bowl ad'},
  {id:'webb',group:'For scale',chip:'Webb Space Telescope',amt:9.7e9,head:'$9.7 BILLION',sub:'The James Webb Space Telescope, start to finish',short:'Webb telescope'}];
-const S={preset:'homeless',amt:20e9,bill:100,showF:true,rate:.05,hydra:false,frame:'tall'};
+const S={preset:'homeless',amt:20e9,bill:100,showF:true,rate:.05,hydra:false};
 const cur=()=>PRESETS.find(p=>p.id===S.preset)||null;
 const hOf=d=>d/S.bill*BILL_T;
 function fmtD(d){return d<1e6?'$'+Math.round(d).toLocaleString('en-US'):d<1e9?'$'+(d/1e6).toFixed(d<1e7?2:1).replace(/\.0+$/,'')+' million':d<1e12?'$'+(d/1e9).toFixed(d<1e10?2:1).replace(/\.0+$/,'')+' billion':'$'+(d/1e12).toFixed(2).replace(/\.?0+$/,'')+' trillion';}
@@ -185,8 +197,8 @@ function hydraSpeed(live){const g=goneYear();return g>8&&g<=150?g/(live?12:9):1/
 
 /* ---------- canvas ---------- */
 const cv=$('cv'),st=$('st'),z=cv.getContext('2d');
-let W=0,H=0,DPR=1,rendering=false;const setSize=(w,h,d)=>{W=w;H=h;DPR=d;};
-new ResizeObserver(()=>{if(rendering)return;const d=Math.min(2,devicePixelRatio||1);setSize(st.clientWidth,st.clientHeight,d);cv.width=Math.round(W*d);cv.height=Math.round(H*d);}).observe(st);
+let W=0,H=0,DPR=1;const setSize=(w,h,d)=>{W=w;H=h;DPR=d;};
+new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);setSize(st.clientWidth,st.clientHeight,d);cv.width=Math.round(W*d);cv.height=Math.round(H*d);}).observe(st);
 const im=s=>{const i=new Image();i.src=s;return i;},earth=im('art/earth.jpg'),moon=im('art/moon.jpg'),logo=im('../epc/epc-logo.png'),still=im('art/sky-still.jpg');
 const STACK=EPC.STACK,CREAM=EPC.CREAM,INK=EPC.SOFT,FIELD=EPC.starfield(240,7);
 const U=()=>Math.min(W,H*9/16);
@@ -243,7 +255,6 @@ function draw(V){z.setTransform(DPR,0,0,DPR,0,0);z.globalCompositeOperation='sou
   z.save();z.textAlign=side<0?'right':'left';z.shadowColor='#000';z.shadowBlur=8;const tx=x+side*(sw/2+U()*.03),ty=clamp(top+U()*.02,topY*.92,gy-U()*.08);
   z.font=`800 ${Math.round(U()*.036)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.fillText(line1,tx,ty);z.font=`600 ${Math.round(U()*.028)}px Unbounded,sans-serif`;z.fillStyle='#d0c709';z.fillText(line2,tx,ty+U()*.04);if(line3){z.font=`500 ${Math.round(U()*.022)}px Unbounded,sans-serif`;z.fillStyle='rgba(207,214,255,.85)';z.fillText(line3,tx,ty+U()*.072);}z.restore();return top;};
  const p=cur(),topL=stack(xL,V.L,'rgba(208,199,9,.85)',fmtH(hOf(V.L)),fmtD(V.L),p?p.short:'your stack',V.F==null?1:-1);
- EPC.merkaba(z,xL,topL-U()*.05,U()*.04,t);
  if(V.F!=null&&V.F>0){const topF=stack(xF,V.F,'rgba(217,56,149,.9)',fmtH(hOf(V.F)),fmtD(V.F),"one person's fortune",1);drawHydra(V,xF,topF,sw,s);}
  if(BILL_W*s<U()*.022){z.save();z.font=`500 ${Math.round(U()*.02)}px Unbounded,sans-serif`;z.fillStyle='rgba(207,214,255,.6)';z.textAlign='right';z.fillText('stack width stretched, height true · $'+S.bill+' bills',W*.97,H*.98);z.restore();}
  /* the Hydra clock */
@@ -251,40 +262,19 @@ function draw(V){z.setTransform(DPR,0,0,DPR,0,0);z.globalCompositeOperation='sou
   z.font=`800 ${Math.round(U()*.032)}px Unbounded,sans-serif`;z.fillStyle='#d0c709';z.fillText(hy.gone?'GONE AFTER '+hy.gone+(hy.gone===1?' YEAR':' YEARS'):'EARNS '+fmtS(hy.F*S.rate)+' A YEAR AT '+(+(S.rate*100).toFixed(1))+'%',W*.5,yb);
   z.font=`800 ${Math.round(U()*.04)}px Unbounded,sans-serif`;z.fillStyle=CREAM;z.fillText('YEAR '+(hy.gone||hy.n+1)+' · GIVEN AWAY '+fmtS(S.amt*(hy.gone?hy.gone:hy.n+(hy.f>=.15?1:0))),W*.5,Math.min(H*.975,yb+U()*.065));z.restore();}
  card(V.cardA,V.head,V.sub,V.sub2);
- brand();
+ brand(t);
  /* end card */
  if(V.endA>0){z.save();z.globalAlpha=V.endA*.92;z.fillStyle='#03050c';z.fillRect(0,0,W,H);z.restore();z.save();z.globalAlpha=V.endA;if(logo.naturalWidth){const lw=U()*.5,lh=lw*logo.naturalHeight/logo.naturalWidth;z.drawImage(logo,W/2-lw/2,H*.42-lh/2,lw,lh);}subs(['play.exitingplatoscave.com'],H*.42+U()*.22,Math.round(U()*.036));z.restore();}}
 function glow(x,y,r,c){EPC.glow(z,x,y,r,c);}
 /* corner mark so every screenshot and video carries the brand */
-function brand(){const wide=W>H,lh=U()*(wide?.06:.055),y0=H*.018;z.save();z.globalAlpha=.85;if(logo.naturalWidth){const lw=lh*logo.naturalWidth/logo.naturalHeight;z.drawImage(logo,W*.03,y0,lw,lh);}
+function brand(t){const wide=W>H,lh=U()*(wide?.06:.055),y0=H*.018;z.save();z.globalAlpha=.85;if(logo.naturalWidth){const lw=lh*logo.naturalWidth/logo.naturalHeight;z.drawImage(logo,W*.03,y0,lw,lh);z.globalAlpha=1;EPC.merkaba(z,W*.03+lw+lh*.95,y0+lh/2,lh*.72,t);z.globalAlpha=.85;}
  z.font=`600 ${Math.round(U()*.022)}px Unbounded,sans-serif`;z.textAlign='right';z.textBaseline='middle';z.fillStyle=CREAM;z.shadowColor='#000';z.shadowBlur=6;z.fillText('play.exitingplatoscave.com',W*.97,y0+lh/2);z.restore();}
 
-/* ---------- cards for the current settings ---------- */
+/* ---------- card for the current settings ---------- */
 function presetCard(){const p=cur();return p?[p.head,p.sub]:[fmtD(S.amt).toUpperCase(),'Your stack, in $'+S.bill+' bills'];}
-function compareCard(){const ratio=F0/S.amt,p=cur();let head=ratio>=1?nice(ratio)+' STACKS LIKE THIS':nice(1/ratio)+'× ONE FORTUNE',sub=ratio>=1?"fit inside one person's fortune.":'This stack is taller than the richest fortune.',sub2='';
- if(p&&p.yearly&&S.rate>0)sub2='At '+(+(S.rate*100).toFixed(1))+'%, its interest pays for this every '+nice(365*S.amt/(F0*S.rate))+' days.';return[head,sub,sub2];}
-function hydraCards(){const r=+(S.rate*100).toFixed(1),earn=F0*S.rate,g=goneYear();
- const a=['AT '+r+'%, IT EARNS '+fmtD(earn).toUpperCase()+' A YEAR','Without lifting a finger.'];
- const b=S.rate<=0?['AT 0%, NOTHING GROWS BACK.','Gone in '+yrs(g)+'.']:g?['IT GROWS BACK, BUT NOT ENOUGH.','Gone in '+yrs(g)+'.']:['CUT OFF '+fmtD(S.amt).toUpperCase()+'. IT GROWS BACK.','Every year. And it still gets bigger.'];
- return S.rate<=0?[b,b]:[a,b];}
-
-/* ---------- the play-through: a fixed timeline, so preview and render match ---------- */
-function plan(){const hasF=S.showF,hasH=hasF&&S.hydra,ys=hydraSpeed(false),g=goneYear(),HYy=g>8&&g<=150?g:6,hyDur=HYy/ys;const t1=4.6,f0=5.2,f1=8.4,hold=hasF?11:6.6,hy0=hold,hy1=hasH?hy0+hyDur+1.2:hy0,end=hy1+2.6;return{hasF,hasH,t1,f0,f1,hold,hy0,hy1,end,ys,HYy};}
-function sceneAt(t){const P=plan(),b=S.bill,lg=(a,c,f)=>Math.pow(10,lerp(Math.log10(a),Math.log10(c),f));
- const L=t<.6?b:lg(b,S.amt,ease((t-.6)/(P.t1-.6)));let F=null,hy=null,hyA=0;
- if(P.hasF&&t>P.f0)F=lg(b,F0,ease((t-P.f0)/(P.f1-P.f0)));
- if(P.hasH&&t>P.hy0){hy=hyd(Math.min((t-P.hy0)*P.ys,P.HYy));F=hy.cur;hyA=ease((t-P.hy0)/.5);}
- const top=Math.max(2.3,1.32*Math.max(hOf(L),F?hOf(F):0,hy?hOf(F0):0));
- const pc=presetCard(),cc=compareCard(),hc=hydraCards();let head='',sub='',sub2='',cardA=0;
- const A=bell(t,.3,P.hasF?P.f0:P.end-2.6),B=P.hasF?bell(t,P.f0,P.f1+.8):0,Cc=P.hasF?bell(t,P.f1+.8,P.hold):0,D1=P.hasH?bell(t,P.hy0,P.hy0+(P.hy1-P.hy0)/2):0,D2=P.hasH?bell(t,P.hy0+(P.hy1-P.hy0)/2,P.hy1):0;
- if(A>0){[head,sub]=pc;sub2=fmtH(hOf(S.amt))+' of $'+b+' bills';cardA=A;}
- else if(B>0){head='$890 BILLION';sub="One person's fortune.";sub2=fmtH(hOf(F0))+' of $'+b+' bills';cardA=B;}
- else if(Cc>0){[head,sub,sub2]=cc;cardA=Cc;}
- else if(D1>0){[head,sub]=hc[0];cardA=D1;}else if(D2>0){[head,sub]=hc[1];cardA=D2;}
- return{t,L,F,top,hy,hyA,slices:P.ys<3,head,sub,sub2,cardA,endA:ease((t-(P.end-2.4))/.4)};}
 
 /* ---------- live sandbox view ---------- */
-let LV={L:S.amt,F:F0,top:1,t:0},hydT=0,mode='live',seqT=0;
+let LV={L:S.amt,F:F0,top:1,t:0},hydT=0;
 function liveView(dt){LV.t+=dt;const k=1-Math.exp(-dt*5),lg=(a,c)=>Math.pow(10,lerp(Math.log10(Math.max(a,1e-9)),Math.log10(Math.max(c,1e-9)),k));
  LV.L=lg(LV.L,S.amt);let F=null,hy=null;
  if(S.showF){if(S.hydra){hydT+=dt*hydraSpeed(true);hy=hyd(hydT);if(hy.gone&&hydT>hy.gone+3){S.hydra=false;syncHyd();}F=hy.cur;LV.F=Math.max(F,1);}else{LV.F=lg(LV.F,F0);F=LV.F;}}
@@ -302,9 +292,6 @@ $('rate').oninput=e=>{S.rate=+e.target.value/100;resetHydra();sync();};
 $('hyd').onclick=()=>{S.hydra=!S.hydra;if(S.hydra){S.showF=true;hydT=0;}sync();};
 function resetHydra(){hydT=0;}
 function syncHyd(){$('hyd').textContent=S.hydra?'Stop':'Start chopping';$('hyd').setAttribute('aria-pressed',String(S.hydra));}
-const setFrame=f=>{S.frame=f;st.className='stage '+f;$('layout').classList.toggle('wide',f==='wide');$('fTall').setAttribute('aria-pressed',String(f==='tall'));$('fWide').setAttribute('aria-pressed',String(f==='wide'));};
-$('fTall').onclick=()=>setFrame('tall');$('fWide').onclick=()=>setFrame('wide');
-$('replay').onclick=()=>{if(mode==='seq'){mode='live';$('replay').textContent='Play it through';return;}mode='seq';seqT=0;$('replay').textContent='Stop';};
 function sync(){$('amt').value=Math.log10(S.amt).toFixed(3);$('amtOut').textContent=fmtS(S.amt);
  for(const b of pres.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===S.preset));
  for(const b of bills.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.v===S.bill));
@@ -321,32 +308,12 @@ sync();
 /* ---------- main loop ---------- */
 let last=performance.now();
 const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
- if(!rendering&&W&&tab==='play'){let V;if(mode==='seq'){seqT+=dt;const P=plan();if(seqT>=P.end){mode='live';$('replay').textContent='Play it through';}V=sceneAt(Math.min(seqT,P.end));}else V=liveView(dt);draw(V);}
+ if(W&&!filmOn)draw(liveView(dt));
  requestAnimationFrame(loop);};
 requestAnimationFrame(loop);
 
-/* ---------- render: every frame on your machine ---------- */
-async function render(aspect){const rs=$('rs');if(rendering)return;
- if(!('VideoEncoder' in window)||typeof Mp4Muxer==='undefined'){rs.textContent='This browser can’t make video here. Open the page in Chrome on a computer.';return;}
- const w=aspect==='tall'?1080:1920,h=aspect==='tall'?1920:1080,fps=30,P=plan(),total=Math.ceil(P.end*fps);
- let cfg={codec:'avc1.640028',width:w,height:h,bitrate:16e6,framerate:fps};try{if(!(await VideoEncoder.isConfigSupported(cfg)).supported)cfg.codec='avc1.4d0028';}catch(_){}
- try{await document.fonts.load('800 40px Unbounded');await document.fonts.load('600 40px Inter');await Promise.all([logo,earth,moon,still].map(i=>i.decode().catch(()=>{})));}catch(_){}
- const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:w,height:h},fastStart:'in-memory'});let failed=null;
- const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>failed=e});enc.configure(cfg);
- rendering=true;for(const id of['rTall','rWide','replay'])$(id).disabled=true;const keep=[W,H,DPR];cv.width=w;cv.height=h;setSize(w,h,1);const t0=performance.now();
- try{for(let i=0;i<total&&!failed;i++){draw(sceneAt(i/fps));const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
-   if(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,0));if(i%15===0){rs.textContent=`Rendering frame ${i.toLocaleString()} of ${total.toLocaleString()}…`;await new Promise(r=>setTimeout(r,0));}}
-  await enc.flush();muxer.finalize();if(failed)throw failed;
-  const blob=new Blob([muxer.target.buffer],{type:'video/mp4'}),name=`the-stack-${aspect}-${w}x${h}.mp4`;let saved=false;
-  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:blob});saved=true;}}catch(_){}
-  if(!saved){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(_){}}
-  const v=$('out');v.src=URL.createObjectURL(blob);v.hidden=false;
-  rs.textContent=`Done: ${name}, ${(blob.size/1e6).toFixed(0)} MB, ${Math.round((performance.now()-t0)/1000)} s. If it didn't download, use the video's menu below to save it.`;}
- catch(e){rs.textContent='Render stopped: '+(e.message||e);}
- rendering=false;for(const id of['rTall','rWide','replay'])$(id).disabled=false;setSize(...keep);cv.width=Math.round(keep[0]*keep[2]);cv.height=Math.round(keep[1]*keep[2]);}
-$('rTall').onclick=()=>render('tall');$('rWide').onclick=()=>render('wide');
-
-showTab(location.hash==='#play'?'play':'watch');
+/* the film opens the page, unless the link asks for your own stack or the viewer prefers less motion */
+if(location.hash==='#play'||matchMedia('(prefers-reduced-motion:reduce)').matches){filmOn=true;endFilm();}else startFilm();
 }
 </script>
 </body>

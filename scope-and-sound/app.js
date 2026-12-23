@@ -25,7 +25,7 @@ const TH = { name: 'Theremin', color: '#A6FF47', buf: null, tap: null, lastOn: -
 const $ = id => document.getElementById(id);
 const canvas = $('screen'), g = canvas.getContext('2d');
 const check = new Float32Array(N);
-let view = 'time', mode = 'strike', ring = 45, scale = 'major', key = 0, ink = 'green', voice = 'classic';
+let view = 'time', mode = 'strike', ring = 45, scale = 'major', key = 0, ink = 'green', voice = K.DEFAULT;
 const unlocked = true;   // every bowl is open on the web
 const EMBED = /[?&]embed=1/.test(location.search);   // embed view: no camera, touch strip only
 let px = 1, ctx, master, ref, refTap, refBuf, engine, thTap;
@@ -346,14 +346,25 @@ $('beam').addEventListener('click', toggleBeam);
 const ribbon = $('ribbon');
 const posOf = e => { const b = ribbon.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); };
 ribbon.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return;   // right-click opens a menu that eats the release
   try { ensureAudio(); } catch (err) { return; }
   $('hint').hidden = true; ribbon.setPointerCapture(e.pointerId);
   touching = true; touchPos = posOf(e);
   if (engine) engine.smP = touchPos;                              // jump straight to the note on touch-down
 });
-ribbon.addEventListener('pointermove', e => { if (touching) touchPos = posOf(e); });
+ribbon.addEventListener('pointermove', e => { if (!touching) return; if (e.pointerType === 'mouse' && !(e.buttons & 1)) return letGo(); touchPos = posOf(e); });
 const letGo = () => { touching = false; };
-ribbon.addEventListener('pointerup', letGo); ribbon.addEventListener('pointercancel', letGo);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => ribbon.addEventListener(ev, letGo));
+ribbon.addEventListener('contextmenu', e => { e.preventDefault(); letGo(); });
+// Never leave a note hanging. A laptop can lose the release: another window takes focus, the tab is hidden,
+// the button comes up outside the page. The voice is told to stop right here, because the drawing loop that
+// normally does it is paused while the page is hidden.
+function releaseAll() {
+  touching = false; gateUp();
+  if (engine && engine.oscs) engine.update(engine.smP == null ? 0 : engine.smP, 0);
+}
+window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') letGo(); });   // mouse only: on a phone another finger may be tapping a bowl
+window.addEventListener('blur', releaseAll); window.addEventListener('pagehide', releaseAll);
 
 // ---------- bowls: layout and taps ----------
 const mat = $('mat');
@@ -402,10 +413,19 @@ function play(b) {
 let pending = null;
 document.addEventListener('touchend', () => setTimeout(() => { if (pending && ctx && ctx.state === 'running') { const p = pending; pending = null; p(); } }, 30), true);
 
+// ---------- laptop keys: 1 to 8 play the bowls, root to octave, Space holds the Beam open, Esc hushes everything ----------
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.sheet:not([hidden])')) return;
+  if (e.key === 'Escape') { $('hush').click(); return; }
+  if (e.code === 'Space' && beamOn && gateOn) { e.preventDefault(); gateHeld = true; tube.classList.add('held'); return; }
+  if (/^[1-8]$/.test(e.key) && !e.repeat) play(BOWLS[e.key - 1]);
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space' && gateHeld) { e.preventDefault(); gateUp(); } });
+
 // ---------- controls ----------
 const SKEY = 'sb_web_settings';
 function save() {
-  try { localStorage.setItem(SKEY, JSON.stringify({ scale, key, span, ring, view, snapAmt, gateOn, ink, voice, meter: Beat.S.meter, bpm: Beat.S.bpm })); } catch (e) {}
+  try { localStorage.setItem(SKEY, JSON.stringify({ v: 3, scale, key, span, ring, view, snapAmt, gateOn, ink, voice, meter: Beat.S.meter, bpm: Beat.S.bpm })); } catch (e) {}
 }
 function load() {
   let o = null;
@@ -419,7 +439,7 @@ function load() {
   if (typeof o.snapAmt === 'number') snapAmt = Math.max(0, Math.min(1, o.snapAmt)); else if (o.snap) snapAmt = 1;
   if (typeof o.gateOn === 'boolean') gateOn = o.gateOn;
   if (o.ink === 'green' || o.ink === 'color') ink = o.ink;
-  if (K.PRESETS.some(p => p.id === o.voice)) voice = o.voice;
+  if (K.PRESETS.some(p => p.id === o.voice) && !(o.v !== 3 && (o.voice === 'classic' || o.voice === 'cloud'))) voice = o.voice;   // older saves only held those because they were the default
   if (o.meter) Beat.setMeter(o.meter);
   if (o.bpm) Beat.setBpm(o.bpm);
 }
@@ -478,8 +498,8 @@ $('snapAmt').addEventListener('input', e => { snapAmt = e.target.value / 100; sa
 // Thumb gate: hold anywhere on the scope screen to let the Beam sound.
 const tube = document.querySelector('.tube');
 const gateUp = () => { gateHeld = false; tube.classList.remove('held'); };
-tube.addEventListener('pointerdown', e => { if (!beamOn || !gateOn) return; e.preventDefault(); try { tube.setPointerCapture(e.pointerId); } catch (_) {} gateHeld = true; tube.classList.add('held'); });
-tube.addEventListener('pointerup', gateUp); tube.addEventListener('pointercancel', gateUp);
+tube.addEventListener('pointerdown', e => { if (!beamOn || !gateOn || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); try { tube.setPointerCapture(e.pointerId); } catch (_) {} gateHeld = true; tube.classList.add('held'); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => tube.addEventListener(ev, gateUp));
 function renderGate() { document.querySelectorAll('[data-gate]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.gate === 'on') === gateOn)); }
 document.querySelectorAll('[data-gate]').forEach(b => b.addEventListener('click', () => { gateOn = b.dataset.gate === 'on'; gateUp(); renderGate(); save(); }));
 function setSpan(n) {
@@ -542,16 +562,23 @@ function wireMore(root) { root.querySelectorAll('[data-more]').forEach(x => x.ad
 
 // ---------- sounds: four open voices, the rest locked ----------
 const LOCKED_VOICES = ['Seven Suns', 'Moon Drone', 'Nebula Pad', 'Lizard Lead'];
-function renderSounds() {
-  const el = $('voices');
-  el.innerHTML = K.PRESETS.map(p => `<button type="button" class="chip" data-voice="${p.id}" aria-pressed="${p.id === voice}">${p.name}</button>`).join('') + LOCKED_VOICES.map(lockedChip).join('');
-  el.querySelectorAll('[data-voice]').forEach(c => c.addEventListener('click', () => {
-    voice = c.dataset.voice; try { ensureAudio(); } catch (e) {}
-    if (engine) engine.set({ preset: voice });
-    el.querySelectorAll('[data-voice]').forEach(o => o.setAttribute('aria-pressed', o === c)); save();
-  }));
-  wireMore(el);
+const voiceChips = () => K.PRESETS.map(p => `<button type="button" class="chip" data-voice="${p.id}" aria-pressed="${p.id === voice}">${p.name}</button>`).join('') + LOCKED_VOICES.map(lockedChip).join('');
+function setVoice(id) {
+  voice = id; try { ensureAudio(); } catch (e) {}
+  if (engine) engine.set({ preset: voice });
+  document.querySelectorAll('[data-voice]').forEach(o => o.setAttribute('aria-pressed', o.dataset.voice === voice));
+  centerVoice(true); save();
 }
+function wireVoices(el) { el.querySelectorAll('[data-voice]').forEach(c => c.addEventListener('click', () => setVoice(c.dataset.voice))); wireMore(el); }
+function renderSounds() { const el = $('voices'); el.innerHTML = voiceChips(); wireVoices(el); }
+// The sound scroller on the front: swipe it, tap a name, or step through with the arrows.
+function centerVoice(smooth) {
+  const row = $('sndRow'), on = row.querySelector('[aria-pressed="true"]'); if (!on) return;
+  row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+}
+function stepVoice(d) { const L = K.PRESETS, i = L.findIndex(p => p.id === voice); setVoice(L[(i + d + L.length) % L.length].id); }
+$('sndPrev').addEventListener('click', () => stepVoice(-1)); $('sndNext').addEventListener('click', () => stepVoice(1));
+function renderScroller() { const el = $('sndRow'); el.innerHTML = voiceChips(); wireVoices(el); centerVoice(false); }
 
 // ---------- beat: the 808 in 4/4 and 7/4 ----------
 const LOCKED_KITS = [['Lofi', 'Dusty, loose and sleepy.'], ['909', 'Four on the floor, bright.']], LOCKED_METERS = ['3/4'];
@@ -596,11 +623,12 @@ function fit() {
 }
 window.addEventListener('resize', fit);
 if (window.ResizeObserver) new ResizeObserver(layout).observe(mat);
-document.addEventListener('visibilitychange', () => { if (document.hidden && beamOn) toggleBeat_off(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (beamOn) toggleBeat_off(); releaseAll(); } });
 function toggleBeat_off() { if (beamOn) toggleBeam(); }   // release the camera when the app goes to the background
 load();
 $('snapAmt').value = Math.round(snapAmt * 100); renderGate();
 if (EMBED) { document.body.classList.add('embed'); $('beam').hidden = true; beamMsg = 'Touch the strip to play'; }
-fit(); refresh(); layout(); buildTicks(); renderBeatBar();
+fit(); refresh(); layout(); buildTicks(); renderBeatBar(); renderScroller();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => centerVoice(false));
 requestAnimationFrame(frame);
 window.__sb = { BOWLS, play, setScale, get scale() { return scale; }, get ctx() { return ctx; }, get engine() { return engine; }, driveVoice, Beat, setTouch(on, p) { touching = on; touchPos = p; } };

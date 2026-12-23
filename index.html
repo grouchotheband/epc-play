@@ -23,6 +23,8 @@ h2{font:700 14px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;
 .pieces a:hover,.pieces a:focus-visible{border-color:var(--gold);outline:none}
 .pieces .name{font:800 17px/1.2 Unbounded,sans-serif;margin-bottom:6px}
 .pieces .blurb{color:var(--dim);font-size:14px}
+.st{font:800 clamp(20px,3vw,28px)/1.2 Unbounded,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
+.series{margin:0 0 44px}.thesis{font-size:18px;max-width:60ch;margin:0 0 8px}.line{color:var(--dim);max-width:62ch;margin:0 0 20px}
 .soon{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:22px 18px;color:var(--dim)}
 .soon strong{color:var(--gold);font-weight:700}
 footer{margin-top:48px;color:var(--dim);font-size:14px}
@@ -37,7 +39,13 @@ footer a{color:var(--ink)}
   <h1>Play</h1>
   <p class="lede">Interactive visualizers from Exiting Plato's Cave. Move the sliders, try the presets and see the numbers for yourself.</p>
 
-  <h2>Pieces</h2>
+  <section class="series">
+    <h2 class="st">A series on perspective</h2>
+    <p class="thesis">Our culture doesn't get taught to appreciate scale, and we don't understand larger numbers on the whole.</p>
+    <p class="line">Since humans are so good at using and seeing perspective, especially during emotionally charged conversations&hellip; sometimes&hellip; a picture says a thousand words.</p>
+    <ul class="pieces" id="perspective"></ul>
+  </section>
+  <h2 class="st">Play with sound</h2>
   <ul class="pieces" id="pieces"></ul>
   <p class="soon" id="soon" hidden><strong>Coming soon.</strong> The first pieces are being built now.</p>
 
@@ -47,10 +55,11 @@ footer a{color:var(--ink)}
 <script src="epc/epc-kit.js"></script>
 <script>
 /* The list of pieces. To add one, give it its own folder (for example the-stack/index.html)
-   and add a line here: { folder: 'the-stack', name: 'The Stack', blurb: 'What a billion dollars looks like.' } */
+   and add a line here: { folder: 'the-stack', name: 'The Stack', blurb: 'What a billion dollars looks like.' }
+   Add series: 'perspective' to put it under A series on perspective. */
 const PIECES = [
-  { folder: 'the-stack', name: 'The Stack', blurb: 'Any amount of money, stacked in real bills, from your feet to past the Moon.' },
-  { folder: 'zoom', name: 'Look, Ma, My First Existential Crisis', blurb: 'The Zoom Explorer. Scroll from the Planck length to the edge of everything we can see, with you in the middle.' },
+  { folder: 'the-stack', series: 'perspective', name: 'The Stack', blurb: 'This is true height, in $100 bills. It is time for a change.' },
+  { folder: 'zoom', series: 'perspective', name: 'Look, Ma, My First Existential Crisis', blurb: 'The Zoom Explorer. Scroll from the Planck length to the edge of everything we can see, with you in the middle.' },
   { folder: 'scope-and-sound', name: 'Scope & Sound', blurb: 'Singing bowls, an 808 beat and a green scope. On a laptop or phone, wave your hand over the camera to play.' },
 ];
 
@@ -59,9 +68,11 @@ const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>'
 if (PIECES.length === 0) {
   document.getElementById('soon').hidden = false;
 } else {
-  list.innerHTML = PIECES.map(p =>
-    '<li><a href="' + esc(p.folder) + '/"><div class="name">' + esc(p.name) + '</div><div class="blurb">' + esc(p.blurb || '') + '</div></a></li>'
+  const cards = ps => ps.map(p =>
+    '<li><a href="' + esc(p.folder) + '/index.html"><div class="name">' + esc(p.name) + '</div><div class="blurb">' + esc(p.blurb || '') + '</div></a></li>'
   ).join('');
+  document.getElementById('perspective').innerHTML = cards(PIECES.filter(p => p.series === 'perspective'));
+  list.innerHTML = cards(PIECES.filter(p => !p.series));
 }
 
 /* Twinkling star field behind the page, drawn with the shared kit. */

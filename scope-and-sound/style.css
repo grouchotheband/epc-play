@@ -203,3 +203,28 @@ body.embed #app{max-width:none}
 
 /* web: one page, beat up front */
 #howto{margin:0 2px 4px;font-size:13px;line-height:1.4;color:var(--mut)}
+/* the sound scroller */
+.snds{flex:none;display:flex;align-items:center;gap:4px;min-width:0}
+.snds .arr{flex:none;width:36px;height:44px;border:0;background:transparent;color:var(--cream);font-size:24px;line-height:1;padding:0}
+#sndRow{position:relative;flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px calc(100% - 18px),transparent)}
+#sndRow::-webkit-scrollbar{display:none}
+#sndRow .chip{flex:none;white-space:nowrap}
+/* ---------- laptop: everything on one screen, scope beside the bowls, the strip full width underneath ---------- */
+.lap{display:none}
+@media (min-width:900px){
+  body:not(.embed) #app{max-width:1180px;height:100vh;height:100dvh;min-height:600px;padding:14px 28px 18px;display:grid;gap:10px 16px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"head beat" "how how" "scope mat" "snd snd" "beam beam" "row row"}
+  body:not(.embed) .snds{grid-area:snd}
+  body:not(.embed) header{grid-area:head}
+  body:not(.embed) #beatBar{grid-area:beat}
+  body:not(.embed) #howto{grid-area:how;font-size:14px;margin:0 2px}
+  body:not(.embed) .bezel{grid-area:scope;display:flex;flex-direction:column;min-height:0}
+  body:not(.embed) .tube{flex:1;min-height:0;aspect-ratio:auto}
+  body:not(.embed) #mat{grid-area:mat;height:auto;min-height:0}
+  body:not(.embed) #beamCard{grid-area:beam;height:116px}
+  body:not(.embed) #ribbon{height:54px}
+  body:not(.embed) .row3{grid-area:row}
+  .sheet .inner{max-width:520px}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  body:not(.embed) .lap{display:inline}
+}
